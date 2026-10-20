@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>КМГ · ИС УТО «Управление поездками»</title>
+<style>
+/* ИС УТО «Управление поездками»: перенос презентации заказчика (6 слайдов)
+   в стиль показов. Из неё взяты слайды 2–5; титул (1) и картинка-дубль
+   концепции (6) в показ не идут. Белый дизайн заказчика не переносим —
+   показы КМГ стоят рядом на одном стенде и должны читаться как одна
+   программа. Текст и цифры — дословно из исходника, от себя только брови.
+   Каркас (кадр 1920×1080, палитра, шрифты, низ, скрипт) — из энд.html
+   без изменений, чтобы обе страницы вели себя на стенде одинаково.
+   Статус (слайд 4 исходника) и План (слайд 5) разрезаны надвое: в одном
+   кадре 1920×1080 их таблицы читаются только мелким шрифтом, а со зрителем
+   в зале мелкое не работает — лучше два читаемых слайда, чем один плотный. */
+:root{
+  --кмг:#02AEF0; --кмг_свет:#90D6F7; --циан:#4FE3FF; --мята:#3EE6B8; --зелёный:#3ED598;
+  --фон0:#050810; --фон1:#0C1626; --янтарь:#F2B84B;
+  --грань:#1B2E48; --текст:#D7E2F2; --текст2:#AFC0D8; --приглуш:#7C8DA6;
+}
+@font-face{font-family:'Unbounded';font-weight:500 700;font-display:swap;
+  src:url('медиа/шрифты/унб_700_cyrillic.woff2') format('woff2');
+  unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Unbounded';font-weight:500 700;font-display:swap;
+  src:url('медиа/шрифты/унб_700_latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Golos Text';font-weight:400 600;font-display:swap;
+  src:url('медиа/шрифты/голос_400_cyrillic.woff2') format('woff2');
+  unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Golos Text';font-weight:400 600;font-display:swap;
+  src:url('медиа/шрифты/голос_400_latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+2000-206F}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:#000;color:var(--текст);overflow:hidden;
+  font-family:'Golos Text',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.дисплей{font-family:'Unbounded',system-ui,sans-serif;letter-spacing:.01em}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--кмг);outline-offset:4px;border-radius:4px}
+#обёртка{position:fixed;inset:0;overflow:hidden;background:var(--фон0)}
+.кадр_фон{position:absolute;inset:0;pointer-events:none;background:url("медиа/кадры/уто.jpg") center/cover no-repeat;opacity:.34;
+  -webkit-mask-image:linear-gradient(100deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.55) 45%,#000 100%);mask-image:linear-gradient(100deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.55) 45%,#000 100%)}
+#обёртка::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(calc(1200px * var(--к,1)) calc(620px * var(--к,1)) at 50% -12%, rgba(2,174,240,.14), transparent 68%),
+    radial-gradient(calc(900px * var(--к,1)) calc(520px * var(--к,1)) at 92% 108%, rgba(62,213,152,.07), transparent 70%),
+    linear-gradient(180deg,#060B16 0%,var(--фон0) 55%,#04070E 100%)}
+#обёртка::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(27,46,72,.30) 1px,transparent 1px),linear-gradient(90deg,rgba(27,46,72,.30) 1px,transparent 1px);
+  background-size:calc(96px * var(--к,1)) calc(96px * var(--к,1));background-position:center;
+  -webkit-mask-image:radial-gradient(calc(1400px * var(--к,1)) calc(900px * var(--к,1)) at 50% 45%,#000 30%,transparent 82%);
+          mask-image:radial-gradient(calc(1400px * var(--к,1)) calc(900px * var(--к,1)) at 50% 45%,#000 30%,transparent 82%)}
+#кадр{width:var(--кадр_ш,1920px);height:var(--кадр_в,1080px);position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-50%) scale(var(--к,1));transform-origin:center center;overflow:hidden}
+.слайд{position:absolute;inset:0;padding:calc(76px + var(--поля_в,0px)) calc(98px + var(--поля_ш,0px)) calc(122px + var(--поля_в,0px));
+  display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateY(16px);
+  transition:opacity .42s ease,transform .42s ease,visibility 0s .42s}
+.слайд.виден{opacity:1;visibility:visible;transform:none;transition:opacity .42s ease,transform .42s ease}
+.бровь{font-size:19px;letter-spacing:.22em;text-transform:uppercase;color:var(--приглуш)}
+h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top:10px}
+.идея{margin-top:10px;font-size:20px;line-height:1.45;color:var(--приглуш);max-width:1500px}
+.полотно{position:relative;margin-top:26px;flex:1;min-height:0}
+
+/* Кадры появления: в энд.html у каждого вида блока свой .включён; здесь
+   видов блоков много, поэтому правило одно на атрибут — скрипт тот же. */
+[data-к]{opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease}
+[data-к].включён{opacity:1;transform:none}
+
+/* Общая карточка — та же подложка, что у .этап в энд.html */
+.карта{border:1px solid var(--грань);border-radius:18px;background:linear-gradient(180deg,rgba(12,22,38,.88),rgba(5,8,16,.6))}
+.раздел{font-family:'Unbounded',sans-serif;font-size:19px;font-weight:700;letter-spacing:.06em;color:var(--кмг_свет)}
+/* Плашка ИИ — как .этап .ии в энд.html: мята = ИИ, этот смысл цвета держим во всех слайдах */
+.ии{display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;border:1px solid rgba(62,230,184,.6);color:var(--мята)}
+.ии::before{content:"AI";font-family:'Unbounded',sans-serif;font-size:15px;font-weight:700;letter-spacing:.06em}
+
+/* ===== 1. концепция: архитектура и этапы ===== */
+/* архитектура сверху, этапы прижаты к низу — иначе под лентой этапов пустая полоса в ~170 px */
+.концепция{display:flex;flex-direction:column;justify-content:space-between;height:100%;gap:30px;padding-bottom:20px}
+.подпись_арх{font-size:21px;color:var(--текст2)}
+.подпись_арх b{color:var(--текст);font-weight:600}
+.архитектура{margin-top:30px;display:grid;grid-template-columns:1fr 130px 1.15fr 130px 1fr;align-items:center}
+.блок{padding:28px 28px}
+.блок .шапка_б{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:700;color:var(--кмг)}
+.блок ul{list-style:none;margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.блок li{position:relative;padding-left:18px;font-size:21px;line-height:1.4;color:var(--текст2)}
+.блок li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--кмг)}
+.блок li b{color:var(--текст);font-weight:600}
+.блок.данные .шапка_б{color:var(--мята)}
+.блок.данные li::before{background:var(--мята)}
+.центр{display:flex;flex-direction:column;align-items:center}
+.ядро{width:100%;text-align:center;padding:34px 28px;border:1px solid rgba(2,174,240,.6);border-radius:22px;
+  background:radial-gradient(120% 140% at 50% 0%,rgba(2,174,240,.22),rgba(2,174,240,.05) 70%);box-shadow:0 0 48px rgba(2,174,240,.18)}
+.ядро h3{font-family:'Unbounded',sans-serif;font-size:29px;font-weight:700;line-height:1.2}
+.ядро .под{margin-top:8px;font-size:19px;color:var(--кмг_свет)}
+.ядро p{margin-top:14px;font-size:21px;line-height:1.4;color:var(--текст2)}
+/* Связи нарисованы рамкой, а не SVG: ширина колонки задана сеткой, и
+   стрелка тянется вместе с ней без пересчёта координат */
+.связь{position:relative;height:2px;margin:0 14px;background:linear-gradient(90deg,var(--кмг),var(--циан))}
+.связь::before,.связь::after{content:"";position:absolute;top:50%;width:0;height:0;border:8px solid transparent;transform:translateY(-50%)}
+.связь::before{left:-6px;border-right-color:var(--кмг);border-left:0}
+.связь::after{right:-6px;border-left-color:var(--циан);border-right:0}
+.связь_верт{position:relative;width:2px;height:46px;background:linear-gradient(180deg,var(--кмг),var(--циан))}
+.связь_верт::before,.связь_верт::after{content:"";position:absolute;left:50%;width:0;height:0;border:8px solid transparent;transform:translateX(-50%)}
+.связь_верт::before{top:-6px;border-bottom-color:var(--кмг);border-top:0}
+.связь_верт::after{bottom:-6px;border-top-color:var(--циан);border-bottom:0}
+.дзо_узел{padding:14px 34px;border-radius:14px;border:1px solid rgba(79,227,255,.5);background:rgba(79,227,255,.08);
+  font-family:'Unbounded',sans-serif;font-size:21px;font-weight:700;color:var(--циан)}
+.вехи_шапка{text-align:center}
+.вехи{position:relative;margin-top:22px;display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
+/* линия идёт через центры точек: от середины первой колонки до середины последней */
+.вехи::before{content:"";position:absolute;left:10%;right:10%;top:11px;height:2px;background:linear-gradient(90deg,var(--кмг),var(--циан));opacity:.6}
+.веха{position:relative;text-align:center}
+.веха .точка{position:relative;margin:0 auto;width:24px;height:24px;border-radius:50%;border:2px solid var(--кмг);background:var(--фон0);box-shadow:0 0 14px rgba(2,174,240,.5)}
+.веха .точка::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--кмг)}
+.веха .год{margin-top:14px;font-family:'Unbounded',sans-serif;font-size:34px;font-weight:700;color:var(--текст)}
+.веха p{margin-top:8px;font-size:21px;line-height:1.4;color:var(--текст2)}
+
+/* ===== 2. целевая модель ===== */
+.модель{display:grid;grid-template-columns:118px 1fr;grid-template-rows:auto 1fr auto;gap:16px 18px;height:100%}
+/* Подпись уровня горизонтально. Вертикальная (как в исходнике) пробовалась:
+   «УРОВЕНЬ КЦ» столбиком требовал ~160 px высоты и раздувал полосу КЦ вдвое. */
+.уровень{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.35;
+  border-radius:14px;border:1px solid var(--грань);background:rgba(12,22,38,.7);
+  font-family:'Unbounded',sans-serif;font-size:17px;font-weight:700;letter-spacing:.04em;color:var(--кмг_свет)}
+.кц{display:flex;align-items:center;gap:30px;padding:18px 26px;border:1px solid rgba(2,174,240,.55);border-radius:18px;
+  background:linear-gradient(90deg,rgba(2,174,240,.16),rgba(2,174,240,.04))}
+.кц h3{font-family:'Unbounded',sans-serif;font-size:23px;font-weight:700;white-space:nowrap}
+.кц p{font-size:20px;line-height:1.4;color:var(--текст2)}
+.этапы_дзо{display:grid;grid-template-columns:1.92fr 1fr;gap:22px;min-height:0}
+.этап_дзо{display:flex;flex-direction:column;min-height:0}
+.этап_дзо h3{font-family:'Unbounded',sans-serif;font-size:20px;font-weight:700;color:var(--кмг)}
+.модули{margin-top:12px;display:grid;gap:12px;flex:1;min-height:0}
+.модули.два{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr)}
+.модули.один{grid-template-rows:repeat(2,auto);align-content:start}
+.модуль{position:relative;padding:14px 18px 14px 20px}
+.модуль::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:2px;background:var(--кмг)}
+.модуль h4{font-family:'Unbounded',sans-serif;font-size:20px;font-weight:700;line-height:1.25;color:var(--текст);padding-right:64px}
+.модуль p{margin-top:8px;font-size:19px;line-height:1.38;color:var(--текст2)}
+.модуль .ии{position:absolute;top:12px;right:14px}
+.модуль.ии_модуль{border-color:rgba(62,230,184,.45)}
+.модуль.ии_модуль::before{background:var(--мята)}
+.легенда{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:10px;font-size:17px;color:var(--приглуш)}
+.легенда span{display:inline-flex;align-items:center;gap:12px}
+.легенда .образец{width:28px;height:18px;border-radius:5px;border:1px solid var(--грань);border-left:3px solid var(--кмг);background:rgba(12,22,38,.88)}
+.метрики{grid-column:2;display:grid;grid-template-columns:auto repeat(4,1fr);gap:14px;align-items:stretch}
+.метрики .ярлык{align-self:center;font-family:'Unbounded',sans-serif;font-size:19px;font-weight:700;color:var(--приглуш);padding-right:4px}
+.метрика{padding:14px 18px;border:1px solid rgba(62,230,184,.45);border-radius:16px;background:rgba(62,230,184,.06)}
+/* диапазон «3-5%» не рвём по дефису — иначе «3-» висит в конце строки */
+.нп{white-space:nowrap}
+.метрика .шапка_м{font-size:17px;color:var(--текст2)}
+.метрика .значение{margin-top:6px;font-family:'Unbounded',sans-serif;font-size:21px;font-weight:700;line-height:1.25;color:var(--мята)}
+
+/* ===== 3а. масштаб и периметр ===== */
+.статус{display:flex;flex-direction:column;height:100%;gap:26px}
+.цифры5{margin-top:14px;display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.число{padding:16px 20px}
+.число .крупно{font-family:'Unbounded',sans-serif;font-size:46px;font-weight:700;line-height:1.05;color:var(--кмг)}
+.число .пояс{margin-top:8px;font-size:18px;line-height:1.35;color:var(--текст2)}
+.периметр{display:flex;flex-direction:column;flex:1;min-height:0}
+.периметр_шапка{display:flex;align-items:flex-start;justify-content:space-between;gap:40px}
+.основание{max-width:860px;padding:10px 16px;border-left:3px solid var(--янтарь);background:rgba(242,184,75,.06);border-radius:0 10px 10px 0;
+  font-size:17.5px;line-height:1.4;color:var(--текст2)}
+.дзо3{margin-top:16px;flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.дзо_карта{display:flex;flex-direction:column;padding:22px 26px}
+.дзо_карта .имя{font-family:'Unbounded',sans-serif;font-size:23px;font-weight:700;color:var(--текст)}
+/* статус и дата — столбиком: в строку у ММГ статус длиннее и дата прыгала на вторую строку, карточки расходились */
+.дзо_карта .ввод{margin-top:12px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.дзо_карта .статус_пэ{padding:4px 12px;border-radius:999px;border:1px solid rgba(62,230,184,.55);background:rgba(62,230,184,.08);font-size:17px;font-weight:600;color:var(--мята)}
+.дзо_карта .факт{font-size:19px;color:var(--приглуш)}
+.дзо_карта .факт b{color:var(--текст);font-weight:600}
+.дзо_карта .техника{margin-top:18px;display:flex;align-items:baseline;gap:14px}
+.дзо_карта .техника .крупно{font-family:'Unbounded',sans-serif;font-size:52px;font-weight:700;color:var(--кмг)}
+.дзо_карта .техника .пояс{font-size:19px;line-height:1.35;color:var(--текст2)}
+.дзо_карта .строка{margin-top:12px;font-size:20px;color:var(--текст2)}
+.дзо_карта .строка b{color:var(--текст);font-weight:600}
+.бд{margin-top:auto;padding-top:14px;border-top:1px solid var(--грань);font-size:19px;line-height:1.4;color:var(--текст2)}
+.бд b{font-weight:600}
+/* мята — уже работает, янтарь — запланировано: тот же смысл, что ✓ и даты в плане */
+.бд.есть b{color:var(--мята)}
+.бд.план b{color:var(--янтарь)}
+
+/* ===== 3б. нефтесервис ===== */
+.сервисы{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;height:100%}
+.сервис{display:flex;flex-direction:column;padding:24px 28px}
+.сервис .имя{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:700;line-height:1.3;color:var(--текст);min-height:58px}
+.показатель{margin-top:18px;padding-top:18px;border-top:1px solid var(--грань);flex:1;display:flex;flex-direction:column;justify-content:center}
+.показатель .крупно{font-family:'Unbounded',sans-serif;font-size:48px;font-weight:700;line-height:1.1;color:var(--кмг)}
+.показатель .крупно.эффект{color:var(--мята)}
+.показатель .пояс{margin-top:8px;font-size:20px;color:var(--текст2)}
+
+/* ===== 4. матрицы плана ===== */
+.легенда_м{display:inline-flex;gap:20px;margin-left:18px;font-family:'Golos Text',sans-serif;font-size:17px;font-weight:400;letter-spacing:0;color:var(--приглуш)}
+.легенда_м .да{color:var(--мята)}
+.легенда_м .пл{color:var(--янтарь)}
+.матрица{width:100%;border-collapse:separate;border-spacing:0;font-size:17.5px}
+.матрица th,.матрица td{padding:6px 10px;text-align:center;vertical-align:middle;border-bottom:1px solid rgba(27,46,72,.75)}
+.матрица thead th{font-size:16px;font-weight:600;line-height:1.25;color:var(--приглуш);border-bottom:1px solid var(--грань);padding-bottom:8px}
+.матрица tbody th{text-align:left;font-family:'Unbounded',sans-serif;font-size:17px;font-weight:700;color:var(--текст);white-space:nowrap}
+.матрица thead th:first-child{text-align:left}
+.матрица .группа td{padding:10px 10px 6px;text-align:left;font-size:16px;font-weight:600;letter-spacing:.16em;color:var(--кмг_свет);border-bottom:1px solid rgba(2,174,240,.35)}
+/* ✓ мятой, плановые даты янтарём, «-» приглушённо — три смысла, три цвета */
+.матрица .да{color:var(--мята);font-size:22px;font-weight:700}
+.матрица .пл{color:var(--янтарь);font-weight:600;line-height:1.2}
+.матрица .пл small{display:block;font-size:15px;font-weight:400;color:var(--приглуш)}
+.матрица .нет{color:var(--приглуш)}
+.матрица .чс{font-variant-numeric:tabular-nums;color:var(--текст2);white-space:nowrap}
+.матрица .свое{color:var(--кмг_свет);font-size:16px;line-height:1.2}
+
+/* 4а */
+.план1{display:grid;grid-template-columns:1.55fr 1fr;gap:34px;height:100%}
+.план1_лев{display:flex;flex-direction:column;min-height:0}
+.план1 .матрица{margin-top:10px}
+.план1 .матрица th,.план1 .матрица td{height:48px}
+.план1 .матрица .группа td{height:auto}
+.тираж{margin-top:auto;padding-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.тираж_карта{padding:16px 20px}
+.тираж_карта .шапка_т{font-size:16px;font-weight:600;letter-spacing:.16em;color:var(--приглуш)}
+.тираж_карта .итоги{margin-top:8px;display:flex;gap:22px;align-items:baseline}
+.тираж_карта .итоги b{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:700;color:var(--кмг)}
+.тираж_карта .итоги span{font-size:18px;color:var(--текст2)}
+.фишки{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+.фишки span{padding:5px 12px;border-radius:10px;border:1px solid rgba(2,174,240,.25);background:rgba(2,174,240,.07);font-size:17px;font-weight:600}
+.шаги{display:flex;flex-direction:column;padding:24px 28px;min-height:0}
+.шаги ol{list-style:none;margin-top:24px;display:flex;flex-direction:column;gap:26px;counter-reset:шаг}
+.шаги li{position:relative;padding-left:52px;font-size:21px;line-height:1.45;color:var(--текст2);counter-increment:шаг}
+.шаги li::before{content:counter(шаг);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;border:1px solid rgba(2,174,240,.55);
+  display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700;color:var(--кмг)}
+
+/* 4б: длинная матрица (23 ДЗО) разложена в две колонки — в одну столбцом
+   она влезает только строкой ~28 px, что для зала мелко */
+/* строки сетки: шапка по содержимому, остальное таблицам — без этого лишняя высота делилась поровну и между шапкой и таблицей зияло ~60 px */
+.план2{display:grid;grid-template-columns:1fr 1fr 480px;grid-template-rows:auto 1fr;gap:18px 26px;height:100%}
+.план2 .матрица th,.план2 .матрица td{height:39px;padding-top:3px;padding-bottom:3px}
+.план2 .матрица thead th{height:auto}
+.план2 .матрица .группа td{height:auto}
+.план2_шапка{grid-column:1 / 3}
+.колонка_м{min-height:0}
+.планы{grid-column:3;grid-row:1 / 3;display:flex;flex-direction:column;gap:18px;min-height:0}
+.план_год{flex:1;display:flex;flex-direction:column;padding:18px 24px}
+.план_год .шапка_т{font-size:16px;font-weight:600;letter-spacing:.16em;color:var(--приглуш)}
+.план_год .инстр{margin-top:8px;display:flex;align-items:center;gap:12px;font-size:19px;font-weight:600;color:var(--текст)}
+.план_год .много{margin-top:14px;font-family:'Unbounded',sans-serif;font-size:36px;font-weight:700;line-height:1.15;color:var(--кмг)}
+.план_год .список{margin-top:12px;font-size:20px;line-height:1.42;color:var(--текст2)}
+.план_год .тс{margin-top:auto;padding-top:12px;border-top:1px solid var(--грань);font-family:'Unbounded',sans-serif;font-size:28px;font-weight:700;color:var(--мята)}
+
+/* ===== 5. тепловая карта ===== */
+.тепло{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:34px;height:100%;align-items:center}
+/* рамка «экрана системы»: снимок 2047×1151 вписан по ширине колонки, пропорции не трогаем.
+   По высоте полотна (было сначала) экран выходил шире колонки и наезжал на подпись. */
+.экран{width:100%;aspect-ratio:2047 / 1151;padding:10px;border-radius:18px;border:1px solid rgba(2,174,240,.45);
+  background:var(--фон1);box-shadow:0 0 60px rgba(2,174,240,.16),0 24px 60px rgba(0,0,0,.5)}
+.экран img{display:block;width:100%;height:auto;border-radius:10px}
+.тепло_текст{display:flex;flex-direction:column;gap:20px}
+.тепло_текст .этап_м{font-family:'Unbounded',sans-serif;font-size:19px;font-weight:700;color:var(--кмг)}
+.тепло_текст p{font-size:23px;line-height:1.45;color:var(--текст)}
+.тепло_текст .метрика .значение{font-size:26px}
+
+/* ===== низ ===== */
+.низ{position:absolute;left:calc(98px + var(--поля_ш,0px));right:calc(98px + var(--поля_ш,0px));bottom:calc(22px + var(--поля_в,0px));
+  display:flex;align-items:center;justify-content:space-between;gap:24px;pointer-events:none}
+.низ > *{pointer-events:auto}
+#лого{height:84px;filter:brightness(0) invert(1);opacity:.85}
+.точки{display:flex;gap:11px}
+.точки button{width:9px;height:9px;border-radius:50%;background:var(--грань);transition:background .25s ease,transform .25s ease}
+.точки button[aria-current="true"]{background:var(--кмг);transform:scale(1.34);box-shadow:0 0 12px rgba(2,174,240,.6)}
+.счётчик{font-family:'Unbounded',sans-serif;font-size:17.5px;letter-spacing:.14em;color:var(--приглуш)}
+.слайд,.низ{z-index:1}
+
+/* ===== бизнес-процесс (слайд с0): семь шагов в ряд, как экран ИС УТО в сцене; у шага с ИИ — мятная рамка.
+   Класс .с_ии, а не .ии: .ии в этом файле — плашка AI (inline-flex), шаг с ним разваливался в строку ===== */
+.бп{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:16px;height:100%;align-content:center}
+.бп_шаг{position:relative;border:1px solid var(--грань);border-radius:18px;padding:20px 18px 22px;
+  background:linear-gradient(180deg,rgba(12,22,38,.88),rgba(5,8,16,.6));opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease}
+.бп_шаг.включён{opacity:1;transform:none}
+.бп_шаг .н{font-family:'Unbounded',sans-serif;font-size:16px;letter-spacing:.2em;color:var(--кмг)}
+.бп_шаг svg{display:block;width:54px;height:54px;margin-top:14px;color:var(--кмг)}
+.бп_шаг h3{margin-top:14px;font-family:'Unbounded',sans-serif;font-size:21px;line-height:1.25;font-weight:700;color:var(--текст);min-height:52px}
+.бп_шаг .сист{margin-top:16px;font-size:19px;font-weight:600;line-height:1.3;color:var(--кмг)}
+.бп_шаг p{margin-top:8px;font-size:18px;line-height:1.4;color:var(--текст2)}
+.бп_шаг.с_ии{border-color:rgba(62,230,184,.55);background:linear-gradient(180deg,rgba(62,230,184,.10),rgba(5,8,16,.6))}
+.бп_шаг.с_ии svg,.бп_шаг.с_ии .сист{color:var(--мята)}
+.бп_шаг + .бп_шаг::before{content:"→";position:absolute;left:-15px;top:94px;color:var(--циан);font-size:22px;opacity:.7}
+</style>
+</head>
+<body>
+<div id="обёртка">
+  <!-- фон — кадр карточки УТО из показа, приглушён так же, как в энд.html -->
+  <div class="кадр_фон" aria-hidden="true"></div>
+<div id="кадр">
+
+<!-- ================= 1. концепция ================= -->
+<section class="слайд виден" id="с0" aria-label="Бизнес-процесс управления транспортным обеспечением">
+  <!-- 20.10 вечер: бизнес-процесс — тот же, что экран ИС УТО в сцене (вариант Жанторе: процесс · тепловая карта · план);
+       свёрстан слайдом показа, а не картинкой экрана, — «всё в едином стиле», в PPTX он нативный -->
+  <div class="бровь">ИС УТО · бизнес-процесс</div>
+  <h2 class="заголовок дисплей">Управление транспортным обеспечением</h2>
+  <p class="идея">7 ДЗО · 3 116 единиц техники · 220 тыс. заявок с начала 2026</p>
+  <div class="полотно"><div class="бп"><div class="бп_шаг" data-к="1" style="transition-delay:0ms"><div class="н">01</div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z M14 3v4h4 M10 12h5 M10 16h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><h3>Заявка на транспорт</h3><div class="сист">УТО</div><p>электронная заявка: маршрут, вид работ, техника, приоритет</p></div><div class="бп_шаг" data-к="1" style="transition-delay:110ms"><div class="н">02</div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 10h18 M8 3v4 M16 3v4 M8 15l2.5 2.5L16 13" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><h3>План-разнарядка</h3><div class="сист">УТО</div><p>доступность транспорта и водителя</p></div><div class="бп_шаг" data-к="1" style="transition-delay:220ms"><div class="н">03</div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><h3>Электронный путевой лист</h3><div class="сист">УТО</div><p>водитель, техника, маршрут, топливо</p></div><div class="бп_шаг" data-к="1" style="transition-delay:330ms"><div class="н">04</div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h11v9H2z M13 10h4l3 3v3h-7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="6" cy="18" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17" cy="18" r="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><h3>Выезд и онлайн-мониторинг</h3><div class="сист">Системы мониторинга транспорта</div><p>геолокация, пробег, скорость, топливо</p></div><div class="бп_шаг с_ии" data-к="1" style="transition-delay:440ms"><div class="н">05</div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="11" r="2" fill="currentColor"/></svg><h3>Безопасность движения</h3><div class="сист">Тепловая карта нарушений · ИИ</div><p>нарушения скорости на снимке месторождения</p></div><div class="бп_шаг" data-к="1" style="transition-delay:550ms"><div class="н">06</div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4a5 5 0 0 0-4.6 7L3 17.4V21h3.6l6.4-6.4A5 5 0 1 0 14 4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><h3>Ремонт и ТО</h3><div class="сист">Учётные системы ДЗО</div><p>учёт и расчёты</p></div><div class="бп_шаг" data-к="1" style="transition-delay:660ms"><div class="н">07</div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18 M6 16l4-5 3 3 5-7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><h3>Аналитика по ДЗО</h3><div class="сист">Power BI · KMG Data</div><p>единое окно КЦ: загрузка, простои, KPI</p></div></div></div>
+</section>
+
+<section class="слайд" id="с7" aria-label="ИИ-Тепловая карта">
+  <div class="бровь">ИС УТО · транспортная безопасность</div>
+  <h2 class="заголовок дисплей">ИИ-Тепловая карта</h2>
+  <div class="полотно">
+    <div class="тепло">
+      <div class="экран" data-к="1"><img src="медиа/кадры/уто_тепловая_карта.png" alt="ИИ-Тепловая карта: экран системы"></div>
+      <div class="тепло_текст" data-к="2">
+        <div class="этап_м">Этап 2: транспортная безопасность</div>
+        <span class="ии" style="align-self:flex-start" aria-label="ИИ"></span>
+        <p>Выявление зон (участки дорог) повышенного риска скоростных нарушений с применением ИИ</p>
+        <div class="метрика"><div class="шапка_м">Уведомления по нарушениям</div><div class="значение">Более 450 уведомлений ежемесячно</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="слайд" id="с5" aria-label="План: модули 1 этапа">
+  <div class="бровь">ИС УТО · план 2026–2028 · 1 этап</div>
+  <h2 class="заголовок дисплей">Приоритетный План реализации проекта «Управление поездками» в ДЗО АО НК «КазМунайГаз» на 2026-2028 гг.</h2>
+  <div class="полотно">
+    <div class="план1">
+      <div class="план1_лев">
+        <div data-к="1">
+          <div class="раздел">Модули 1 этапа (потребность транспорта)<span class="легенда_м"><span class="да">✓ внедрено</span><span class="пл">→ план</span></span></div>
+          <table class="матрица">
+            <thead><tr><th>ДЗО</th><th>Заявки</th><th>План-разнарядка</th><th>Аналитика</th><th>Путевые листы</th><th>Ремонт</th></tr></thead>
+            <tbody>
+              <tr class="группа"><td colspan="6">ДОБЫЧА • 4 ДЗО</td></tr>
+              <tr><th>ОМГ</th><td class="да">✓</td><td class="да">✓</td><td class="пл"><small>планируется</small>10.2026&nbsp;г.</td><td class="пл"><small>планируется в</small>2027&nbsp;г.</td><td class="пл"><small>планируется в</small>2027&nbsp;г.</td></tr>
+              <tr><th>ЭМГ</th><td class="да">✓</td><td class="да">✓</td><td class="да">✓</td><td class="да">✓</td><td class="да">✓</td></tr>
+              <tr><th>ММГ</th><td class="да">✓</td><td class="да">✓</td><td class="пл"><small>планируется</small>10.2026&nbsp;г.</td><td class="пл"><small>планируется в</small>2027&nbsp;г.</td><td class="пл"><small>планируется в</small>2027&nbsp;г.</td></tr>
+              <tr><th>КБМ</th><td class="да">✓</td><td class="да">✓</td><td class="пл"><small>планируется</small>10.2026&nbsp;г.</td><td class="пл"><small>планируется в</small>2027&nbsp;г.</td><td class="пл"><small>планируется в</small>2027&nbsp;г.</td></tr>
+              <tr class="группа"><td colspan="6">НЕФТЕСЕРВИС • 3 ДЗО</td></tr>
+              <tr><th>ОСК</th><td class="да">✓</td><td class="да">✓</td><td class="да">✓</td><td class="пл"><small>планируется</small>11.2026&nbsp;г.</td><td class="пл"><small>планируется</small>11.2026&nbsp;г.</td></tr>
+              <tr><th>ОТК</th><td class="да">✓</td><td class="да">✓</td><td class="да">✓</td><td class="пл"><small>планируется</small>11.2026&nbsp;г.</td><td class="пл"><small>планируется</small>11.2026&nbsp;г.</td></tr>
+              <tr><th>ОКК</th><td class="да">✓</td><td class="да">✓</td><td class="да">✓</td><td class="нет">-</td><td class="нет">-</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="тираж" data-к="2">
+          <div class="тираж_карта карта">
+            <div class="шапка_т">ТИРАЖИРОВАНИЕ НА 2027&nbsp;г.</div>
+            <div class="итоги"><b>4 ДЗО</b><span>592 ТС ДЗО</span></div>
+            <div class="фишки"><span>ПНХЗ (175)</span><span>КОА (83)</span><span>КТМ (79)</span><span>ОМС(255)</span></div>
+          </div>
+          <div class="тираж_карта карта">
+            <div class="шапка_т">ТИРАЖИРОВАНИЕ НА 2028&nbsp;г.</div>
+            <div class="итоги"><b>5 ДЗО</b></div>
+            <div class="фишки"><span>АНПЗ</span><span>ПКОП</span><span>Дунга</span><span>Урихтау Оп.</span><span>УОГ</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="шаги карта" data-к="3">
+        <div class="раздел">Дальнейшие шаги / Предлагаемые решения</div>
+        <ol>
+          <li>Одобрить приоритетный План реализации проекта «Управление поездками»;</li>
+          <li>ТОО «KMG Digital» обеспечить стабильность проектной команды для 1 этапа и сформировать команду для реализации 2 этапа</li>
+          <li>Блоку добычи нефти и газа, переработки и маркетинга обеспечить вовлеченность профильных подразделений и предоставление необходимых ресурсов для масштабирования Проекта</li>
+          <li>ДЦР, ДПБ, УОЭ совместно с ТОО «KMG Digital» обеспечить ежемесячный мониторинг реализации проекта с контролем соблюдения установленных сроков</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="слайд" id="с6" aria-label="План: модули 2 этапа">
+  <div class="бровь">ИС УТО · план 2026–2028 · 2 этап</div>
+  <h2 class="заголовок дисплей">Приоритетный План реализации проекта «Управление поездками» в ДЗО АО НК «КазМунайГаз» на 2026-2028 гг.</h2>
+  <div class="полотно">
+    <div class="план2">
+      <div class="план2_шапка раздел" data-к="1">Модули 2 этапа (безопасность транспорта)<span class="легенда_м"><span class="да">✓ внедрено</span><span class="пл">→ план</span></span></div>
+      <div class="колонка_м" data-к="1">
+        <table class="матрица">
+          <thead><tr><th>ДЗО</th><th>ТС собс.</th><th>ТС ПО</th><th>Безопасное движение</th><th>Тепловая карта</th></tr></thead>
+          <tbody>
+            <tr class="группа"><td colspan="5">ДОБЫЧА • 10 ДЗО • 24 ПО</td></tr>
+            <tr><th>ОМГ</th><td class="чс">862</td><td class="чс">640</td><td class="да">✓</td><td class="да">✓</td></tr>
+            <tr><th>ЭМГ</th><td class="чс">431</td><td class="чс">398</td><td class="да">✓</td><td class="пл">11.2026&nbsp;г.</td></tr>
+            <tr><th>ММГ</th><td class="чс">66</td><td class="чс">744-ДУ</td><td class="пл">11.2026&nbsp;г.</td><td class="пл">11.2026&nbsp;г.</td></tr>
+            <tr><th>КБМ</th><td class="чс">535</td><td class="чс">200</td><td class="пл">11.2026&nbsp;г.</td><td class="пл">11.2026&nbsp;г.</td></tr>
+            <tr><th>КОА</th><td class="чс">23</td><td class="чс">60</td><td class="пл">2027&nbsp;г.</td><td class="пл">2027&nbsp;г.</td></tr>
+            <tr><th>КГМ</th><td class="нет">-</td><td class="чс">162</td><td class="пл">2027&nbsp;г.</td><td class="пл">2027&nbsp;г.</td></tr>
+            <tr><th>УОГ</th><td class="нет">-</td><td class="чс">18</td><td class="пл">2027&nbsp;г.</td><td class="пл">2027&nbsp;г.</td></tr>
+            <tr><th>УО</th><td class="нет">-</td><td class="чс">56</td><td class="пл">2027&nbsp;г.</td><td class="пл">2027&nbsp;г.</td></tr>
+            <tr><th>Дунга</th><td class="чс">65</td><td class="чс">172</td><td class="пл">2027&nbsp;г.</td><td class="пл">2027&nbsp;г.</td></tr>
+            <tr><th>КТМ</th><td class="чс">56</td><td class="чс">23</td><td class="пл">2027&nbsp;г.</td><td class="пл">2027&nbsp;г.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="колонка_м" data-к="1">
+        <table class="матрица">
+          <thead><tr><th>ДЗО</th><th>ТС собс.</th><th>ТС ПО</th><th>Безопасное движение</th><th>Тепловая карта</th></tr></thead>
+          <tbody>
+            <tr class="группа"><td colspan="5">НЕФТЕСЕРВИС • 7 ДЗО • 18 ПО</td></tr>
+            <tr><th>ОСК</th><td class="чс">182</td><td class="чс">140</td><td class="да">✓</td><td class="пл">11.2026&nbsp;г.</td></tr>
+            <tr><th>ОТК</th><td class="чс">134</td><td class="чс">ДУ</td><td class="да">✓</td><td class="пл">11.2026&nbsp;г.</td></tr>
+            <tr><th>ОКК</th><td class="нет">-</td><td class="чс">132</td><td class="да">✓</td><td class="пл">11.2026&nbsp;г.</td></tr>
+            <tr><th>ОМС</th><td class="чс">54</td><td class="чс">201</td><td class="пл">2027&nbsp;г.</td><td class="пл">2027&nbsp;г.</td></tr>
+            <tr><th>ККС</th><td class="чс">76</td><td class="нет">-</td><td class="пл">2027&nbsp;г.</td><td class="пл">2027&nbsp;г.</td></tr>
+            <tr><th>МЭМ</th><td class="нет">-</td><td class="чс">95</td><td class="пл">2027&nbsp;г.</td><td class="пл">2027&nbsp;г.</td></tr>
+            <tr><th>МТК</th><td class="нет">-</td><td class="чс">54</td><td class="пл">2027&nbsp;г.</td><td class="пл">2027&nbsp;г.</td></tr>
+            <tr class="группа"><td colspan="5">ПЕРЕРАБОТКА / ТРАНСПОРТИРОВКА • 6 ДЗО • 6 ПО</td></tr>
+            <tr><th>ПНХЗ</th><td class="чс">4</td><td class="чс">171</td><td class="пл">2027&nbsp;г.</td><td class="пл">2027&nbsp;г.</td></tr>
+            <tr><th>АНПЗ</th><td class="нет">-</td><td class="чс">87</td><td class="пл">2027&nbsp;г.</td><td class="пл">2027&nbsp;г.</td></tr>
+            <tr><th>ПКОП</th><td class="чс">34</td><td class="чс">85</td><td class="пл">2027&nbsp;г.</td><td class="пл">2027&nbsp;г.</td></tr>
+            <tr><th>КазГПЗ</th><td class="нет">-</td><td class="чс">65</td><td class="пл">2027&nbsp;г.</td><td class="пл">2027&nbsp;г.</td></tr>
+            <tr><th>Caspi Bitum</th><td class="нет">-</td><td class="чс">18</td><td class="пл">2027&nbsp;г.</td><td class="пл">2027&nbsp;г.</td></tr>
+            <tr><th>КТО 1</th><td class="чс">1 075</td><td class="чс">127</td><td class="свое">Самостоятельное внедрение</td><td class="пл">11.2026&nbsp;г.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="планы">
+        <div class="план_год карта" data-к="2">
+          <div class="шапка_т">ПЛАН НА 2026&nbsp;г.</div>
+          <div class="инстр"><span class="ии" aria-label="ИИ"></span>Инструмент ИИ «Тепловая карта»</div>
+          <div class="много">8 ДЗО(34 ПО)</div>
+          <div class="список">ОМГ, ЭМГ, ММГ, КБМ, ОСК, ОТК, ОКК и КТО</div>
+          <div class="тс">4 164 ТС</div>
+        </div>
+        <div class="план_год карта" data-к="3">
+          <div class="шапка_т">ПЛАН НА 2027&nbsp;г.</div>
+          <div class="инстр"><span class="ии" aria-label="ИИ"></span>Инструмент ИИ «Тепловая карта»</div>
+          <div class="много">15 ДЗО (14 ПО)</div>
+          <div class="список">КОА, КТМ, УОГ, УО, «Дунга», ОМС, ККС, МЭМ, МТК, ПНХЗ, АНПЗ, ПКОП, КазГПЗ и Caspi Bitum</div>
+          <div class="тс">1 417 ТС</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="низ">
+  <img id="лого" src="медиа/лого_кмг.png" alt="КазМунайГаз">
+  <div class="точки" id="точки" role="tablist" aria-label="Слайды"></div>
+  <div class="счётчик" id="счётчик"></div>
+</div>
+</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  function вписать(){
+    var к = Math.min(window.innerWidth / 1920, window.innerHeight / 1000);
+    var ш = window.innerWidth / к, в = window.innerHeight / к, кэ = document.documentElement.style;
+    кэ.setProperty("--к", к); кэ.setProperty("--кадр_ш", ш + "px"); кэ.setProperty("--кадр_в", в + "px");
+    кэ.setProperty("--поля_ш", Math.max(0, (ш - 1920) / 2) + "px"); кэ.setProperty("--поля_в", Math.max(0, (в - 1080) / 2) + "px");
+  }
+  window.addEventListener("resize", вписать); вписать();
+  var слайды = [].slice.call(document.querySelectorAll(".слайд")), текущий = 0, состояние = {};
+  var точки = document.getElementById("точки"), счёт = document.getElementById("счётчик");
+  function кадрыСлайда(с){ var м = 0; [].forEach.call(с.querySelectorAll("[data-к]"), function(э){ м = Math.max(м, +э.getAttribute("data-к")); }); return м; }
+  function показатьКадры(с, до){ [].forEach.call(с.querySelectorAll("[data-к]"), function(э){ э.classList.toggle("включён", +э.getAttribute("data-к") <= до); }); состояние[с.id] = до; }
+  слайды.forEach(function(с, i){
+    var т = document.createElement("button"); т.type = "button"; т.setAttribute("aria-label", "Слайд " + (i + 1));
+    т.addEventListener("click", function(){ показать(i, true); }); точки.appendChild(т);
+    показатьКадры(с, i === 0 ? кадрыСлайда(с) : 0);
+  });
+  var кнопки = [].slice.call(точки.children);
+  function показать(i, целиком){
+    if(i < 0 || i >= слайды.length || i === текущий) return;
+    слайды[текущий].classList.remove("виден"); текущий = i;
+    var с = слайды[i]; с.classList.add("виден"); показатьКадры(с, целиком ? кадрыСлайда(с) : 0);
+    кнопки.forEach(function(к, j){ к.setAttribute("aria-current", j === i ? "true" : "false"); });
+    счёт.textContent = ("0" + (i + 1)).slice(-2) + " / " + ("0" + слайды.length).slice(-2);
+  }
+  кнопки[0].setAttribute("aria-current", "true"); счёт.textContent = "01 / " + ("0" + слайды.length).slice(-2);
+  function вперёд(){ var с = слайды[текущий], всего = кадрыСлайда(с), было = состояние[с.id] || 0; if(было < всего){ показатьКадры(с, было + 1); return; } показать(текущий + 1, false); }
+  function назад(){ var с = слайды[текущий], было = состояние[с.id] || 0; if(было > 0){ показатьКадры(с, было - 1); return; } показать(текущий - 1, true); }
+  document.addEventListener("keydown", function(с){
+    var к = с.key;
+    if(к === "ArrowRight" || к === "PageDown" || к === " " || к === "Enter"){ с.preventDefault(); вперёд(); }
+    else if(к === "ArrowLeft" || к === "PageUp" || к === "Backspace"){ с.preventDefault(); назад(); }
+    else if(к === "Home"){ с.preventDefault(); показать(0, true); }
+    else if(к === "End"){ с.preventDefault(); показать(слайды.length - 1, true); }
+    else if(к === "f" || к === "F" || к === "а" || к === "А"){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
+  });
+  document.addEventListener("click", function(с){ if(с.target.closest(".точки")) return; if(с.shiftKey) назад(); else вперёд(); });
+  /* ?с=N — сразу нужный слайд; кириллический параметр приходит percent-encoded */
+  var м = /[?&]с=(\d+)/.exec(decodeURIComponent(location.search));
+  if(м) показать(+м[1] - 1, true);
+  window.__уто = { показать:показать, текущий:function(){ return текущий; } };
+})();
+</script>
+</body>
+</html>
