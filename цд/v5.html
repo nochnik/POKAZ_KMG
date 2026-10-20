@@ -578,6 +578,17 @@ body.финал #pilot{display:none}
     <img src="./numex_media/numex_v5_5.png" alt="Технико-экономическая оценка — кадр 1" class="active">
     <img src="./numex_media/v5_1_numex.png" alt="Технико-экономическая оценка — кадр 2" >
     <img src="./numex_media/v5_2_numex.png" alt="Технико-экономическая оценка — кадр 3">
+    <!-- 20.10.2026 (Курултай; Жанторе/Адиль): «то, что есть в презе, — дополнением на этот показ», «7 скринов внутри
+         этого слайда, как на Бридже». Расчёты NUMEX Optimize по ППД (презентация «ЦД запрос 20102026», 7 слайдов)
+         перерисованы экранами ппд_1…7.png и встают в ту же карусель после ТЭО — так у них те же стрелки, полный экран
+         и щелчки показа (СТРАНИЦЫ строятся из карусели). Свой заголовок и счётчик — по data-группа / data-заголовок. -->
+    <img src="./numex_media/ппд_1.png" alt="Оптимизация системы ППД — кадр 1" data-группа="ппд" data-заголовок="Оптимизация системы ППД · прогноз на 5 лет">
+    <img src="./numex_media/ппд_2.png" alt="Оптимизация системы ППД — кадр 2" data-группа="ппд" data-заголовок="Оптимизация системы ППД · прогноз на 5 лет">
+    <img src="./numex_media/ппд_3.png" alt="Оптимизация системы ППД — кадр 3" data-группа="ппд" data-заголовок="Оптимизация системы ППД · прогноз на 5 лет">
+    <img src="./numex_media/ппд_4.png" alt="Оптимизация системы ППД — кадр 4" data-группа="ппд" data-заголовок="Оптимизация системы ППД · прогноз на 5 лет">
+    <img src="./numex_media/ппд_5.png" alt="Оптимизация системы ППД — кадр 5" data-группа="ппд" data-заголовок="Оптимизация системы ППД · прогноз на 5 лет">
+    <img src="./numex_media/ппд_6.png" alt="Оптимизация системы ППД — кадр 6" data-группа="ппд" data-заголовок="Оптимизация системы ППД · прогноз на 5 лет">
+    <img src="./numex_media/ппд_7.png" alt="Оптимизация системы ППД — кадр 7" data-группа="ппд" data-заголовок="Оптимизация системы ППД · прогноз на 5 лет">
     <button id="pc-carousel-expand" type="button" aria-label="Открыть кадр на весь экран" title="Открыть кадр на весь экран">⛶</button>
     <button id="pc-carousel-prev" type="button" aria-label="Предыдущий кадр">‹</button>
     <button id="pc-carousel-next" type="button" aria-label="Следующий кадр">›</button>
@@ -2144,7 +2155,11 @@ function showTeoImage(index){
     img.classList.toggle('active', i === teoImageIndex);
     img.setAttribute('aria-hidden', i !== teoImageIndex);
   });
-  document.getElementById('pc-carousel-count').textContent = `${teoImageIndex + 1} / ${teoImages.length}`;
+  // счётчик и заголовок — внутри своей группы кадров (ТЭО — 3, ППД NUMEX — 7), а не сквозные «4 / 10»
+  const группа = teoImages[teoImageIndex].dataset.группа || 'тэо';
+  const своиКадры = teoImages.filter(img => (img.dataset.группа || 'тэо') === группа);
+  document.getElementById('pc-carousel-count').textContent = `${своиКадры.indexOf(teoImages[teoImageIndex]) + 1} / ${своиКадры.length}`;
+  if(state.openId === 'plast') document.getElementById('pc-name').textContent = teoImages[teoImageIndex].dataset.заголовок || RESERVOIR_CONTENT[2].title;
   document.getElementById('pc-carousel-prev').disabled = teoImageIndex === 0;
   document.getElementById('pc-carousel-next').setAttribute('aria-label', teoImageIndex === teoImages.length - 1 ? 'Следующий слой' : 'Следующий кадр');
 }
@@ -3746,7 +3761,7 @@ if(new URLSearchParams(location.search).get('в_рамке') !== '1'){
     { имя:'Стратегия разработки',                  слой:'plast', sub:1 },
     // Кадры берём из карусели, чтобы добавление изображения не требовало перенумерации.
     ...teoImages.map((_, кадр) => ({
-      имя:`Технико-экономическая оценка · кадр ${кадр + 1}`, слой:'plast', sub:2, кадр
+      имя:(teoImages[кадр].dataset.заголовок || 'Технико-экономическая оценка') + ` · кадр ${кадр + 1}`, слой:'plast', sub:2, кадр
     })),
     { имя:'ЦД скважины',                           слой:'skv' },
     { имя:'ЦД добычи и наземной инфраструктуры',   слой:'naz' },
