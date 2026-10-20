@@ -3723,7 +3723,9 @@ addEventListener('resize', () => {
   updateNavLine();
 });
 
-window.__dbg = { renderer, scene, camera, state, zones, refresh, world,
+/* 20.10: controls и стартовый азимут — для снимков PPTX (Курултай_сборка/снять.py): там автовращение
+   останавливается и макет ставится «лицом» (СТАРТ_АЗИМУТ), иначе на каждом слайде он стоял под своим углом */
+window.__dbg = { renderer, scene, camera, controls, СТАРТ_АЗИМУТ, state, zones, refresh, world,
   get pickCount(){ return pickMeshes.length; },
   get спит(){ return !живой; },
   get точекТЭО(){ return меткиТЭО.length; }, обновитьПодписи: обновитьМеткиТЭО,
