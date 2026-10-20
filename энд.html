@@ -19,6 +19,9 @@
   --кмг:#02AEF0; --кмг_свет:#90D6F7; --циан:#4FE3FF; --мята:#3EE6B8; --зелёный:#3ED598;
   --фон0:#050810; --фон1:#0C1626; --янтарь:#F2B84B;
   --грань:#1B2E48; --текст:#D7E2F2; --текст2:#AFC0D8; --приглуш:#7C8DA6;
+  /* 20.10: красный нужен слайду 3 («отставание от графика»); значение — как в
+     цепочке, сцене и промбезе, своего оттенка не заводим */
+  --красный:#FF5A4F;
 }
 @font-face{font-family:'Unbounded';font-weight:500 700;font-display:swap;
   src:url('медиа/шрифты/унб_700_cyrillic.woff2') format('woff2');
@@ -146,6 +149,62 @@ h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top
 .в_систему.включён{opacity:1}
 .в_систему:hover{background:rgba(2,174,240,.24)}
 .в_систему small{font-family:'Golos Text',sans-serif;font-size:16px;letter-spacing:.02em;text-transform:none;color:var(--текст2)}
+
+/* ===== 3. статус внедрения в ДЗО ===== */
+/* 20.10: содержание — слайд заказчика (белый, в его дизайне не берём), текст
+   дословно. Статус несёт цвет, один и тот же во всём слайде: мята — внедрено
+   (в этом показе мята уже значит «стало/результат»), янтарь — в работе,
+   красный — отставание. ИИ — синий КМГ, а не мятный, как плашка у этапа 2:
+   мята здесь занята статусом «внедрено», и «+ ИИ» слилось бы с ним.
+   Цвет задаётся классом статуса через --цвет, чтобы полоска, дата, цифра и
+   значок брали его из одного места. */
+.внедрено{--цвет:var(--мята);--рамка:rgba(62,230,184,.5);--подложка:rgba(62,230,184,.10)}
+.с_ии{--цвет:var(--кмг);--рамка:rgba(2,174,240,.55);--подложка:rgba(2,174,240,.10)}
+.в_работе{--цвет:var(--янтарь);--рамка:rgba(242,184,75,.5);--подложка:rgba(242,184,75,.10)}
+.отстаёт{--цвет:var(--красный);--рамка:rgba(255,90,79,.5);--подложка:rgba(255,90,79,.10)}
+/* показатели сверху, сегменты ниже — колонки тянутся до низа, иначе
+   транспортировка (одна строка) висит коротким огрызком рядом с добычей */
+.статус{display:flex;flex-direction:column;gap:18px;height:100%;min-height:0}
+/* первая и последняя карточки шире: «14 / 24» и «отставание от графика» длиннее
+   остальных; легенда — по содержимому */
+.показатели{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.25fr auto;gap:16px;opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease}
+.показатели.включён{opacity:1;transform:none}
+.показатель{display:flex;align-items:center;gap:16px;border:1px solid var(--рамка);border-radius:16px;padding:16px 18px;
+  background:linear-gradient(180deg,var(--подложка),rgba(5,8,16,.6))}
+.показатель .значок{flex:none;width:50px;height:50px;border-radius:50%;border:1.5px solid var(--рамка);background:var(--подложка);
+  display:flex;align-items:center;justify-content:center;color:var(--цвет);font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700}
+.показатель .значок svg{width:24px;height:24px}
+.показатель .крупно{flex:none;font-family:'Unbounded',sans-serif;font-size:40px;font-weight:700;line-height:1;color:var(--цвет);white-space:nowrap}
+.показатель .шапка{font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--текст);font-weight:600;line-height:1.25}
+.показатель .пояс{margin-top:4px;font-size:17.5px;line-height:1.3;color:var(--текст2)}
+.легенда{list-style:none;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:0 6px 0 4px}
+.легенда li{display:flex;align-items:center;gap:10px;font-size:17px;color:var(--текст2);white-space:nowrap}
+.легенда .полоска{width:4px;height:18px;border-radius:2px;background:var(--цвет)}
+/* плашка ИИ — форма «AI» из .этап .ии, но в синем (см. выше, почему не мята) */
+.плашка_ии{flex:none;font-family:'Unbounded',sans-serif;font-size:15px;font-weight:700;line-height:1;padding:4px 7px;border-radius:6px;
+  border:1px solid rgba(2,174,240,.65);color:var(--кмг);background:rgba(2,174,240,.10)}
+/* 20.10: при равных колонках «ПЕРЕРАБОТКА И НЕФТЕХИМИЯ» переносилась на вторую
+   строку (нужно 423 px при 20 px кегля, было 378) и сводка этой колонки
+   съезжала ниже соседних. Пробовали min-height на две строки у всех заголовков —
+   у трёх остальных пустая строка. Взяли ширину у транспортировки (там одна
+   строка ДЗО): 1,06 / 0,94 плюс кегль 19 — в запасе ~15 px у заголовка
+   и ~20 px у сводки транспортировки. */
+.сегменты{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.06fr 1fr .94fr;gap:16px}
+.сегмент{display:flex;flex-direction:column;min-height:0;border:1px solid var(--грань);border-radius:18px;padding:18px 16px 16px;
+  background:linear-gradient(180deg,rgba(12,22,38,.88),rgba(5,8,16,.6));opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease}
+.сегмент.включён{opacity:1;transform:none}
+.сегмент h3{font-family:'Unbounded',sans-serif;font-size:19px;font-weight:700;letter-spacing:.02em;line-height:1.25;color:var(--текст)}
+.сегмент .сводка{margin-top:6px;font-size:17.5px;color:var(--приглуш)}
+.сводка span{color:var(--цвет);font-weight:600}
+.список_дзо{list-style:none;margin-top:14px;display:flex;flex-direction:column;gap:6px}
+/* статус ДЗО — полоска слева и цвет срока: полоски хватает, чтобы колонка
+   читалась группами, а дата в цвете статуса сразу говорит, горит ли срок */
+.дзо{position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:10px;background:rgba(12,22,38,.72);
+  font-size:18px;line-height:1.3;color:var(--текст)}
+.дзо::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:4px;border-radius:2px;background:var(--цвет)}
+.дзо .имя{flex:1;min-width:0}
+.дзо .срок{flex:none;font-size:17px;font-weight:600;color:var(--цвет);white-space:nowrap;font-variant-numeric:tabular-nums}
+.сегмент .прим{margin-top:14px;padding-top:12px;border-top:1px solid var(--грань);font-size:17.5px;line-height:1.4;color:var(--текст2)}
 </style>
 </head>
 <body>
@@ -212,6 +271,98 @@ h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top
           <div class="эффект_а"><div class="крупно">−100 %</div><div class="пояс">бумажной документации</div></div>
         </div>
         <a class="в_систему" data-к="3" href="https://hse-dev.kmg.kz/" target="_blank" rel="noopener">Открыть систему → <small>hse-dev.kmg.kz</small></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3. статус внедрения в ДЗО ================= -->
+<!-- 20.10: слайд заказчика «Статус внедрения ЭНД», текст и цифры дословно.
+     Кадры: 1 — показатели и легенда, 2–5 — сегменты по одному. -->
+<section class="слайд" id="с3" aria-label="Статус внедрения ЭНД в ДЗО">
+  <div class="бровь">Управление нарядами-допусками · статус внедрения</div>
+  <h2 class="заголовок дисплей">Статус внедрения системы «Электронный наряд-допуск» (ЭНД)<br>в ДЗО АО НК «КазМунайГаз»</h2>
+  <div class="полотно">
+    <div class="статус">
+      <div class="показатели" data-к="1">
+        <div class="показатель внедрено">
+          <div class="значок"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+          <div class="крупно">14 / 24</div>
+          <div><div class="шапка">Внедрено</div><div class="пояс">58,3% от периметра</div></div>
+        </div>
+        <div class="показатель с_ии">
+          <div class="значок">AI</div>
+          <div class="крупно">5</div>
+          <div><div class="шапка">ДЗО с ИИ</div><div class="пояс">интеграция ИИ действует</div></div>
+        </div>
+        <div class="показатель в_работе">
+          <div class="значок"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></div>
+          <div class="крупно">7</div>
+          <div><div class="шапка">В работе</div><div class="пояс">внедрение / доработка</div></div>
+        </div>
+        <div class="показатель отстаёт">
+          <div class="значок"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5.5v9"/><path d="M12 18.6v.1"/></svg></div>
+          <div class="крупно">3</div>
+          <div><div class="шапка">Отставание от графика</div><div class="пояс">затянутые сроки</div></div>
+        </div>
+        <ul class="легенда">
+          <li class="внедрено"><span class="полоска"></span>внедрено</li>
+          <li class="в_работе"><span class="полоска"></span>в работе</li>
+          <li class="отстаёт"><span class="полоска"></span>отставание</li>
+          <li><span class="плашка_ии">AI</span>+ ИИ</li>
+        </ul>
+      </div>
+      <div class="сегменты">
+        <div class="сегмент" data-к="2">
+          <h3>ДОБЫЧА</h3>
+          <div class="сводка"><span class="внедрено">7 внедрено</span> / <span class="в_работе">3 в работе</span></div>
+          <ul class="список_дзо">
+            <li class="дзо внедрено"><span class="имя">АО «Каражанбасмунай»</span><span class="плашка_ии">AI</span></li>
+            <li class="дзо внедрено"><span class="имя">ТОО «Урихтау Оперейтинг»</span><span class="плашка_ии">AI</span></li>
+            <li class="дзо внедрено"><span class="имя">АО «Озенмунайгаз»</span></li>
+            <li class="дзо внедрено"><span class="имя">АО «Эмбамунайгаз»</span></li>
+            <li class="дзо внедрено"><span class="имя">ТОО «Казахтуркмунай»</span></li>
+            <li class="дзо внедрено"><span class="имя">ТОО «СП Казгермунай»</span></li>
+            <li class="дзо внедрено"><span class="имя">АО «Мангистаумунайгаз»</span></li>
+            <li class="дзо в_работе"><span class="имя">ТОО «КазахОйл Актобе»</span><span class="срок">01.09.26</span></li>
+            <li class="дзо в_работе"><span class="имя">Dunga Operating GmbH</span><span class="срок">20.09.26</span></li>
+            <li class="дзо в_работе"><span class="имя">ТОО «Урал Ойл энд Газ»</span><span class="срок">10.2026</span></li>
+          </ul>
+        </div>
+        <div class="сегмент" data-к="3">
+          <h3>ПЕРЕРАБОТКА И НЕФТЕХИМИЯ</h3>
+          <div class="сводка"><span class="внедрено">1 внедрено</span> / <span class="в_работе">2 в работе</span> / <span class="отстаёт">2 отстают</span></div>
+          <ul class="список_дзо">
+            <li class="дзо внедрено"><span class="имя">ТОО «СП Caspi Bitum»</span><span class="плашка_ии">AI</span></li>
+            <li class="дзо в_работе"><span class="имя">ТОО «ПКОП»</span><span class="срок">без ИИ</span></li>
+            <li class="дзо в_работе"><span class="имя">ТОО «ПНХЗ»</span><span class="срок">30.09.26</span></li>
+            <li class="дзо отстаёт"><span class="имя">ТОО «АНПЗ»</span><span class="срок">31.10.26</span></li>
+            <li class="дзо отстаёт"><span class="имя">ТОО «KPI Inc.»</span><span class="срок">11.2026</span></li>
+          </ul>
+          <p class="прим">ПКОП: ЭНД действует, но требуется внедрение функционала ИИ.</p>
+        </div>
+        <div class="сегмент" data-к="4">
+          <h3>НЕФТЕСЕРВИС</h3>
+          <div class="сводка"><span class="внедрено">6 внедрено</span> / <span class="в_работе">1 в работе</span> / <span class="отстаёт">1 отстаёт</span></div>
+          <ul class="список_дзо">
+            <li class="дзо внедрено"><span class="имя">ТОО «Oil Construction Company»</span><span class="плашка_ии">AI</span></li>
+            <li class="дзо внедрено"><span class="имя">ТОО «Кен-КурылысСервис»</span><span class="плашка_ии">AI</span></li>
+            <li class="дзо внедрено"><span class="имя">ТОО «ОзенМунайСервис»</span></li>
+            <li class="дзо внедрено"><span class="имя">ТОО «Мунайтелеком»</span></li>
+            <li class="дзо внедрено"><span class="имя">ТОО «КазГПЗ»</span></li>
+            <li class="дзо внедрено"><span class="имя">ТОО «Мангистауэнергомунай»</span></li>
+            <li class="дзо в_работе"><span class="имя">ТОО «Oil Service Company»</span><span class="срок">01.09.26</span></li>
+            <li class="дзо отстаёт"><span class="имя">ТОО «УДТВ»</span><span class="срок">срок не определен</span></li>
+          </ul>
+        </div>
+        <div class="сегмент" data-к="5">
+          <h3>ТРАНСПОРТИРОВКА</h3>
+          <div class="сводка">действующее решение / модернизация</div>
+          <ul class="список_дзо">
+            <li class="дзо в_работе"><span class="имя">АО «КазТрансОйл»</span><span class="срок">31.12.27</span></li>
+          </ul>
+          <p class="прим">ЭНД уже оформляются в корпоративной ИС. Модернизация предусмотрена в SAP S/4HANA.</p>
+        </div>
       </div>
     </div>
   </div>
