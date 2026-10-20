@@ -135,6 +135,40 @@ h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top
   background:rgba(2,174,240,.12);color:#fff;font-family:'Unbounded',sans-serif;font-size:17.5px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
 .в_систему:hover{background:rgba(2,174,240,.24)}
 .в_систему small{font-family:'Golos Text',sans-serif;font-size:16px;letter-spacing:.02em;text-transform:none;color:var(--текст2)}
+
+/* 5. статус внедрения (20.10). Содержание — слайд 25 презентации заказчика
+   (жанторе.pptx), текст дословно. Белую вёрстку исходника не переносим: показ
+   стоит рядом с другими на одном стенде, поэтому карточки ДЗО собраны из тех же
+   приёмов, что .модуль и .цифра, а цвета — только из :root.
+   Фото с объектов в исходнике нет: все 13 картинок слайда — логотипы, фон
+   карточек и три стоковые пиктограммы с английскими подписями (COLLECT и т. п.).
+   Пиктограммы не взяты — английские слова на русском показе читаются как чужой
+   шаблон; тезисы отмечены чертой цвета «что делает ИИ», как на слайде 4. */
+.статус_цель{max-width:none;color:var(--текст2)} /* цель — суть проекта, а не пояснение: светлее обычной .идея и во всю ширину, чтобы уложиться в две строки */
+.статус_тезисы{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.статус_тезисы div{padding:10px 18px;border-radius:14px;border:1px solid var(--грань);border-left:3px solid var(--мята);background:rgba(62,230,184,.05);font-size:19px;line-height:1.35;color:var(--текст)}
+.статус_полотно{margin-top:18px;display:flex;flex-direction:column;gap:12px}
+.статус_шапка{display:flex;align-items:baseline;justify-content:space-between;gap:24px}
+.статус_метка{font-size:17px;letter-spacing:.18em;text-transform:uppercase;color:var(--кмг)}
+.статус_итог{font-size:19px;color:var(--текст2)}
+.статус_итог b{font-weight:600;color:var(--текст)}
+/* пять ДЗО в ряд, как в исходнике: сравнение сроков по горизонтали — ради него слайд и сделан */
+.дзо_ряд{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.дзо{display:flex;flex-direction:column;gap:10px;padding:14px 16px 16px;border:1px solid var(--грань);border-radius:20px;background:linear-gradient(180deg,rgba(12,22,38,.88),rgba(5,8,16,.6));min-height:0}
+/* логотипы ДЗО цветные и на белом фоне — выбеливать фильтром, как лого КМГ, нельзя (пропадут цвета), поэтому белая плашка */
+.дзо_знак{height:66px;flex:none;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;padding:7px 12px}
+.дзо_знак img{max-height:100%;max-width:100%;object-fit:contain;display:block}
+.дзо_имя{font-size:18px;font-weight:600;line-height:1.3;color:var(--текст)}
+.дзо dl{display:flex;flex-direction:column;gap:7px}
+.дзо dl div{display:flex;flex-direction:column;gap:1px}
+.дзо dt{font-size:15.5px;line-height:1.3;color:var(--приглуш)}
+.дзо dd{font-size:19px;line-height:1.3;color:var(--текст)}
+/* «кто делает» сверху, сроки прижаты книзу: у ЭМГ строк меньше, а строки «Договор» и даты ввода должны стоять на одной высоте во всех пяти колонках — как в исходнике */
+.дзо_сроки{margin-top:auto;padding-top:10px;border-top:1px solid var(--грань)}
+.дзо_ввод{padding:9px 14px;border-radius:12px;border:1px solid rgba(2,174,240,.4);background:rgba(2,174,240,.08)}
+.дзо_ввод span{display:block;font-size:15.5px;color:var(--кмг_свет)}
+.дзо_ввод b{display:block;margin-top:3px;font-family:'Unbounded',sans-serif;font-size:25px;line-height:1.1;font-weight:700;color:var(--кмг)}
+.дзо_масштаб{padding:7px 10px;border-radius:999px;border:1px solid var(--грань);text-align:center;font-size:17px;line-height:1.3;color:var(--текст2)}
 </style>
 </head>
 <body>
@@ -249,6 +283,99 @@ h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top
         <a class="в_систему" href="https://tumar57.kmge.kz/ru/" target="_blank" rel="noopener">Бригада 2 → <small>tumar57.kmge.kz</small></a>
       </div>
     </aside>
+  </div>
+</section>
+
+<!-- 20.10: статус внедрения по ДЗО — слайд 25 жанторе.pptx, текст дословно (в т. ч. «31.11.2026» у ОМС и «83 бригад» у ОМГ — как у заказчика).
+     Названия ЭМГ, ОМГ, ОМС в исходнике были только логотипами — подписаны по логотипу. Номер страницы «25» не перенесён. -->
+<section class="слайд" id="статус" aria-label="Статус внедрения TUMAR">
+  <div class="бровь">TUMAR · статус внедрения</div>
+  <h2 class="заголовок дисплей">Проект «Автоматизированная интеллектуальная система по производственной безопасности «TUMAR» («АИС по ПБ «TUMAR»)</h2>
+  <div class="идея статус_цель" data-к="1">Автоматизация контроля соблюдения требований промышленной безопасности с помощью технологий компьютерного зрения, снижение человеческого фактора и повышение оперативности выявления нарушений.</div>
+  <div class="статус_тезисы" data-к="1">
+    <div>Внедрение CV-моделей для автоматического анализа видеопотока</div>
+    <div>Онлайн-фиксация и уведомление о нарушениях</div>
+    <div>Сбор аналитики в реальном времени без участия человека</div>
+  </div>
+  <div class="полотно статус_полотно">
+    <div class="статус_шапка">
+      <div class="статус_метка" data-к="2">Статус работ:</div>
+      <div class="статус_итог" data-к="6">60 (ОСК) + 151 (ОМГ, ОМС, КБМ, КТМ) + 31 (ЭМГ) = <b>242 бригады ПРС/КРС (2026 г.)</b></div>
+    </div>
+    <div class="дзо_ряд">
+      <article class="дзо" data-к="2">
+        <div class="дзо_знак"><img src="медиа/тумар_статус/эмг.jpg" alt="Логотип АО «Эмбамунайгаз»"></div>
+        <div class="дзо_имя">АО «Эмбамунайгаз»</div>
+        <dl><div><dt>АИС Тумар+<br>оборудование</dt><dd>ARIES Network</dd></div></dl>
+        <dl class="дзо_сроки">
+          <div><dt>Договор</dt><dd>04.06.2026</dd></div>
+          <div><dt>Поставка оборуд. (ожид.)</dt><dd>09.2026</dd></div>
+          <div><dt>Обновление ПО, дообучение</dt><dd>В работе.</dd></div>
+        </dl>
+        <div class="дзо_ввод"><span>Срок ввода в эксплуатацию</span><b>31.12.2026</b></div>
+        <div class="дзо_масштаб">31 АПРС</div>
+      </article>
+      <article class="дзо" data-к="3">
+        <div class="дзо_знак"><img src="медиа/тумар_статус/омг.jpg" alt="Логотип АО «Озенмунайгаз»"></div>
+        <div class="дзо_имя">АО «Озенмунайгаз»</div>
+        <dl>
+          <div><dt>АИС Тумар</dt><dd>КМГИ (через МТК)</dd></div>
+          <div><dt>Оборудование</dt><dd>МТК</dd></div>
+        </dl>
+        <dl class="дзо_сроки">
+          <div><dt>Договор</dt><dd>22.05.2026</dd></div>
+          <div><dt>Поставка оборуд. (ожид.)</dt><dd>01.10.2026</dd></div>
+          <div><dt>Установка АИС (ожид.)</dt><dd>01.11.2026</dd></div>
+        </dl>
+        <div class="дзо_ввод"><span>Срок ввода в эксплуатацию</span><b>01.12.2026</b></div>
+        <div class="дзо_масштаб">83 бригад (79 ПРС, 4 КРС)</div>
+      </article>
+      <article class="дзо" data-к="4">
+        <div class="дзо_знак"><img src="медиа/тумар_статус/омс.png" alt="Логотип ТОО «Озенмунайсервис»"></div>
+        <div class="дзо_имя">ТОО «Озенмунайсервис»</div>
+        <dl>
+          <div><dt>АИС Тумар</dt><dd>КМГИ</dd></div>
+          <div><dt>Оборудование</dt><dd>МТК</dd></div>
+        </dl>
+        <dl class="дзо_сроки">
+          <div><dt>Договор</dt><dd>Гарантийное письмо</dd></div>
+          <div><dt>Поставка оборуд. (ожид.)</dt><dd>31.11.2026</dd></div>
+          <div><dt>Установка АИС (ожид.)</dt><dd>20.12.2026</dd></div>
+        </dl>
+        <div class="дзо_ввод"><span>Срок ввода в эксплуатацию</span><b>31.12.2026</b></div>
+        <div class="дзо_масштаб">45 бригад КРС</div>
+      </article>
+      <article class="дзо" data-к="5">
+        <div class="дзо_знак"><img src="медиа/тумар_статус/кбм.jpg" alt="Логотип АО «Каражанбасмунай»"></div>
+        <div class="дзо_имя">АО «Каражанбасмунай»</div>
+        <dl>
+          <div><dt>АИС Тумар</dt><dd>КМГИ</dd></div>
+          <div><dt>Оборудование</dt><dd>МТК</dd></div>
+        </dl>
+        <dl class="дзо_сроки">
+          <div><dt>Договор</dt><dd>Гарантийное письмо</dd></div>
+          <div><dt>Поставка оборуд. (ожид.)</dt><dd>30.11.2026</dd></div>
+          <div><dt>Установка АИС (ожид.)</dt><dd>20.12.2026</dd></div>
+        </dl>
+        <div class="дзо_ввод"><span>Срок ввода в эксплуатацию</span><b>31.12.2026</b></div>
+        <div class="дзо_масштаб">21 бригада ПРС (4 КРС, 17 ПРС)</div>
+      </article>
+      <article class="дзо" data-к="6">
+        <div class="дзо_знак"><img src="медиа/тумар_статус/ктм.png" alt="Логотип ТОО «Казахтуркмунай»"></div>
+        <div class="дзо_имя">ТОО «Казахтуркмунай»</div>
+        <dl>
+          <div><dt>АИС Тумар</dt><dd>КМГИ</dd></div>
+          <div><dt>Оборудование</dt><dd>Тендер</dd></div>
+        </dl>
+        <dl class="дзо_сроки">
+          <div><dt>Договор</dt><dd>–</dd></div>
+          <div><dt>Поставка оборуд. (ожид.)</dt><dd>01.12.2026</dd></div>
+          <div><dt>Установка АИС (ожид.)</dt><dd>15.12.2026</dd></div>
+        </dl>
+        <div class="дзо_ввод"><span>Срок ввода в эксплуатацию</span><b>31.12.2026</b></div>
+        <div class="дзо_масштаб">2 бригады ПРС (1 КРС, 1 ПРС)</div>
+      </article>
+    </div>
   </div>
 </section>
 
