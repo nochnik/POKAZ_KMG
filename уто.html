@@ -12,9 +12,11 @@
    программа. Текст и цифры — дословно из исходника, от себя только брови.
    Каркас (кадр 1920×1080, палитра, шрифты, низ, скрипт) — из энд.html
    без изменений, чтобы обе страницы вели себя на стенде одинаково.
-   Статус (слайд 4 исходника) и План (слайд 5) разрезаны надвое: в одном
-   кадре 1920×1080 их таблицы читаются только мелким шрифтом, а со зрителем
-   в зале мелкое не работает — лучше два читаемых слайда, чем один плотный. */
+   Статус (слайд 4 исходника) и План (слайд 5) сначала были разрезаны надвое:
+   в одном кадре 1920×1080 их таблицы читаются только мелким шрифтом.
+   21.10 Жанторе попросил План вернуть на один слайд, «как было у Рамиля»,
+   и убрать «Дальнейшие шаги» — см. блок «4. матрицы плана»: кегль сохранён,
+   место взято из высоты строк и промежутков. */
 :root{
   --кмг:#02AEF0; --кмг_свет:#90D6F7; --циан:#4FE3FF; --мята:#3EE6B8; --зелёный:#3ED598;
   --фон0:#050810; --фон1:#0C1626; --янтарь:#F2B84B;
@@ -207,42 +209,58 @@ h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top
 .матрица .чс{font-variant-numeric:tabular-nums;color:var(--текст2);white-space:nowrap}
 .матрица .свое{color:var(--кмг_свет);font-size:16px;line-height:1.2}
 
-/* 4а */
-.план1{display:grid;grid-template-columns:1.55fr 1fr;gap:34px;height:100%}
-.план1_лев{display:flex;flex-direction:column;min-height:0}
-.план1 .матрица{margin-top:10px}
-.план1 .матрица th,.план1 .матрица td{height:48px}
-.план1 .матрица .группа td{height:auto}
+/* 21.10 (Жанторе: «лучше сделать на одном слайде, как было у Рамиля»): план снова
+   один кадр, раскладка исходника — слева 1 этап и тиражирование, в середине 2 этап
+   одной таблицей, справа планы по годам. 20.10 он был разрезан на с5/с6 ради кегля,
+   но тогда суммы тиражирования «ПНХЗ (175)…» стояли на другом слайде, чем колонки
+   «ТС собс.»/«ТС ПО», из которых они складываются, — сверить их глазами было
+   нельзя. Кегль текста не уменьшали: место взято из высоты
+   строк и промежутков. Блок «Дальнейшие шаги / Предлагаемые решения» снят по той же
+   правке Жанторе («дальнейшие шаги надо убрать»). */
+/* Легенда «✓ внедрено / → план» одна на обе таблицы — справа в строке брови.
+   У заголовков разделов (как у Рамиля) она в колонку 640 px не помещается,
+   переносится второй строкой и съедает ~25 px, которых таблице 2 этапа не хватает. */
+.план_бровь{display:flex;align-items:baseline;justify-content:space-between;gap:24px}
+.план_бровь .легенда_м{margin-left:0;text-transform:none}
+.план{display:grid;grid-template-columns:minmax(0,1fr) 640px 318px;gap:0 24px;height:100%}
+.план_эт1,.план_эт2{display:flex;flex-direction:column;min-height:0}
+.план .матрица{margin-top:8px}
+/* 1 этап: по высоте запас — строки свободные, «планируется / дата» в две строки, как у Рамиля.
+   Колонки модулей равной ширины (fixed), как в исходнике: по содержимому «План-разнарядка»
+   забирала 170 px, а «Заявки» — 77, и галочки стояли вразнобой */
+.план_эт1 .матрица{table-layout:fixed}
+.план_эт1 .матрица thead th:first-child{width:80px}
+.план_эт1 .матрица th,.план_эт1 .матрица td{height:52px;padding:3px 6px}
+.план_эт1 .матрица thead th{height:auto;padding-bottom:6px}
+.план_эт1 .матрица .группа td{height:auto;padding:8px 6px 4px}
+/* 2 этап: 23 ДЗО одним столбцом, как в исходнике. Две колонки (как было в с6)
+   занимают всю ширину кадра — 1 этапу и планам места не остаётся. Одним столбцом
+   строка выходит ~25 px: высота строки по тексту (line-height 1.15), поля 1 px. */
+.план_эт2 .матрица th,.план_эт2 .матрица td{height:25px;padding:1px 6px;line-height:1.15}
+.план_эт2 .матрица thead th{height:auto;white-space:nowrap;padding-bottom:5px}
+.план_эт2 .матрица .группа td{height:auto;padding:5px 6px 3px;letter-spacing:.1em}
+/* ✓ в 22 px при line-height 1.15 делал строку на 3 px выше соседних — пять таких строк выталкивали КТО 1 за низ */
+.план_эт2 .матрица .да{line-height:1}
+/* «Самостоятельное внедрение» у КТО 1 — единственная ячейка в две строки (в 16 px
+   в одну не входит); line-height 1.1, чтобы строка КТО влезла над низом кадра */
+.план_эт2 .матрица .свое{line-height:1.1}
 .тираж{margin-top:auto;padding-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.тираж_карта{padding:16px 20px}
+.тираж_карта{padding:14px 20px 16px}
 .тираж_карта .шапка_т{font-size:16px;font-weight:600;letter-spacing:.16em;color:var(--приглуш)}
 .тираж_карта .итоги{margin-top:8px;display:flex;gap:22px;align-items:baseline}
 .тираж_карта .итоги b{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:700;color:var(--кмг)}
 .тираж_карта .итоги span{font-size:18px;color:var(--текст2)}
 .фишки{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
 .фишки span{padding:5px 12px;border-radius:10px;border:1px solid rgba(2,174,240,.25);background:rgba(2,174,240,.07);font-size:17px;font-weight:600}
-.шаги{display:flex;flex-direction:column;padding:24px 28px;min-height:0}
-.шаги ol{list-style:none;margin-top:24px;display:flex;flex-direction:column;gap:26px;counter-reset:шаг}
-.шаги li{position:relative;padding-left:52px;font-size:21px;line-height:1.45;color:var(--текст2);counter-increment:шаг}
-.шаги li::before{content:counter(шаг);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;border:1px solid rgba(2,174,240,.55);
-  display:flex;align-items:center;justify-content:center;font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700;color:var(--кмг)}
-
-/* 4б: длинная матрица (23 ДЗО) разложена в две колонки — в одну столбцом
-   она влезает только строкой ~28 px, что для зала мелко */
-/* строки сетки: шапка по содержимому, остальное таблицам — без этого лишняя высота делилась поровну и между шапкой и таблицей зияло ~60 px */
-.план2{display:grid;grid-template-columns:1fr 1fr 480px;grid-template-rows:auto 1fr;gap:18px 26px;height:100%}
-.план2 .матрица th,.план2 .матрица td{height:39px;padding-top:3px;padding-bottom:3px}
-.план2 .матрица thead th{height:auto}
-.план2 .матрица .группа td{height:auto}
-.план2_шапка{grid-column:1 / 3}
-.колонка_м{min-height:0}
-.планы{grid-column:3;grid-row:1 / 3;display:flex;flex-direction:column;gap:18px;min-height:0}
-.план_год{flex:1;display:flex;flex-direction:column;padding:18px 24px}
+.планы{display:flex;flex-direction:column;gap:18px;min-height:0}
+.план_год{flex:1;display:flex;flex-direction:column;padding:16px 22px}
 .план_год .шапка_т{font-size:16px;font-weight:600;letter-spacing:.16em;color:var(--приглуш)}
-.план_год .инстр{margin-top:8px;display:flex;align-items:center;gap:12px;font-size:19px;font-weight:600;color:var(--текст)}
-.план_год .много{margin-top:14px;font-family:'Unbounded',sans-serif;font-size:36px;font-weight:700;line-height:1.15;color:var(--кмг)}
-.план_год .список{margin-top:12px;font-size:20px;line-height:1.42;color:var(--текст2)}
-.план_год .тс{margin-top:auto;padding-top:12px;border-top:1px solid var(--грань);font-family:'Unbounded',sans-serif;font-size:28px;font-weight:700;color:var(--мята)}
+.план_год .инстр{margin-top:8px;display:flex;align-items:center;gap:12px;font-size:19px;font-weight:600;line-height:1.3;color:var(--текст)}
+.план_год .много{margin-top:12px;font-family:'Unbounded',sans-serif;font-size:36px;font-weight:700;line-height:1.15;color:var(--кмг)}
+/* «(34 ПО)» строкой ниже и мельче — как в исходнике; в одну строку с «8 ДЗО» не влезает в колонку 318 px */
+.план_год .по{display:block;font-size:22px;color:var(--кмг_свет)}
+.план_год .список{margin-top:10px;font-size:19px;line-height:1.38;color:var(--текст2)}
+.план_год .тс{margin-top:auto;padding-top:10px;border-top:1px solid var(--грань);font-family:'Unbounded',sans-serif;font-size:28px;font-weight:700;color:var(--мята)}
 
 /* ===== 5. тепловая карта ===== */
 .тепло{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:34px;height:100%;align-items:center}
@@ -315,14 +333,23 @@ h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top
   </div>
 </section>
 
-<section class="слайд" id="с5" aria-label="План: модули 1 этапа">
-  <div class="бровь">ИС УТО · план 2026–2028 · 1 этап</div>
+<!-- 21.10 (Жанторе): план 2026–2028 снова одним слайдом, как у Рамиля (слайд 5 исходника
+     «Управление поездками в.3»); бывший с6 (2 этап) влит сюда, id «с5» оставлен — на него
+     ссылается сборка. Кадры: 0 — заголовок, 1 — 1 этап, 2 — 2 этап с планами по годам,
+     3 — тиражирование. Числа ТС — дословно из исходника, в том числе там, где итоги
+     с таблицей не сходятся (сверка 21.10, ТС = «ТС собс.» + «ТС ПО», «744-ДУ» = 744, «ДУ» и «-» = 0):
+     «4 164 ТС» на 2026 = сумма семи ДЗО без ОМГ, хотя ОМГ в списке (с ОМГ — 5 666);
+     «15 ДЗО» на 2027 — в списке 14, нет КГМ, и «1 417 ТС» = сумма без КГМ (с КГМ — 1 579).
+     Тиражирование «592 ТС ДЗО» = 175 + 83 + 79 + 255 сходится. Исправлять — владельцу плана,
+     не нам: от себя цифры не меняем. -->
+<section class="слайд" id="с5" aria-label="План реализации 2026–2028">
+  <div class="бровь план_бровь">ИС УТО · план 2026–2028<span class="легенда_м"><span class="да">✓ внедрено</span><span class="пл">→ план</span></span></div>
   <h2 class="заголовок дисплей">Приоритетный План реализации проекта «Управление поездками» в ДЗО АО НК «КазМунайГаз» на 2026-2028 гг.</h2>
   <div class="полотно">
-    <div class="план1">
-      <div class="план1_лев">
+    <div class="план">
+      <div class="план_эт1">
         <div data-к="1">
-          <div class="раздел">Модули 1 этапа (потребность транспорта)<span class="легенда_м"><span class="да">✓ внедрено</span><span class="пл">→ план</span></span></div>
+          <div class="раздел">Модули 1 этапа (потребность транспорта)</div>
           <table class="матрица">
             <thead><tr><th>ДЗО</th><th>Заявки</th><th>План-разнарядка</th><th>Аналитика</th><th>Путевые листы</th><th>Ремонт</th></tr></thead>
             <tbody>
@@ -338,7 +365,7 @@ h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top
             </tbody>
           </table>
         </div>
-        <div class="тираж" data-к="2">
+        <div class="тираж" data-к="3">
           <div class="тираж_карта карта">
             <div class="шапка_т">ТИРАЖИРОВАНИЕ НА 2027&nbsp;г.</div>
             <div class="итоги"><b>4 ДЗО</b><span>592 ТС ДЗО</span></div>
@@ -351,26 +378,8 @@ h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top
           </div>
         </div>
       </div>
-      <div class="шаги карта" data-к="3">
-        <div class="раздел">Дальнейшие шаги / Предлагаемые решения</div>
-        <ol>
-          <li>Одобрить приоритетный План реализации проекта «Управление поездками»;</li>
-          <li>ТОО «KMG Digital» обеспечить стабильность проектной команды для 1 этапа и сформировать команду для реализации 2 этапа</li>
-          <li>Блоку добычи нефти и газа, переработки и маркетинга обеспечить вовлеченность профильных подразделений и предоставление необходимых ресурсов для масштабирования Проекта</li>
-          <li>ДЦР, ДПБ, УОЭ совместно с ТОО «KMG Digital» обеспечить ежемесячный мониторинг реализации проекта с контролем соблюдения установленных сроков</li>
-        </ol>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="слайд" id="с6" aria-label="План: модули 2 этапа">
-  <div class="бровь">ИС УТО · план 2026–2028 · 2 этап</div>
-  <h2 class="заголовок дисплей">Приоритетный План реализации проекта «Управление поездками» в ДЗО АО НК «КазМунайГаз» на 2026-2028 гг.</h2>
-  <div class="полотно">
-    <div class="план2">
-      <div class="план2_шапка раздел" data-к="1">Модули 2 этапа (безопасность транспорта)<span class="легенда_м"><span class="да">✓ внедрено</span><span class="пл">→ план</span></span></div>
-      <div class="колонка_м" data-к="1">
+      <div class="план_эт2" data-к="2">
+        <div class="раздел">Модули 2 этапа (безопасность транспорта)</div>
         <table class="матрица">
           <thead><tr><th>ДЗО</th><th>ТС собс.</th><th>ТС ПО</th><th>Безопасное движение</th><th>Тепловая карта</th></tr></thead>
           <tbody>
@@ -385,13 +394,6 @@ h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top
             <tr><th>УО</th><td class="нет">-</td><td class="чс">56</td><td class="пл">2027&nbsp;г.</td><td class="пл">2027&nbsp;г.</td></tr>
             <tr><th>Дунга</th><td class="чс">65</td><td class="чс">172</td><td class="пл">2027&nbsp;г.</td><td class="пл">2027&nbsp;г.</td></tr>
             <tr><th>КТМ</th><td class="чс">56</td><td class="чс">23</td><td class="пл">2027&nbsp;г.</td><td class="пл">2027&nbsp;г.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="колонка_м" data-к="1">
-        <table class="матрица">
-          <thead><tr><th>ДЗО</th><th>ТС собс.</th><th>ТС ПО</th><th>Безопасное движение</th><th>Тепловая карта</th></tr></thead>
-          <tbody>
             <tr class="группа"><td colspan="5">НЕФТЕСЕРВИС • 7 ДЗО • 18 ПО</td></tr>
             <tr><th>ОСК</th><td class="чс">182</td><td class="чс">140</td><td class="да">✓</td><td class="пл">11.2026&nbsp;г.</td></tr>
             <tr><th>ОТК</th><td class="чс">134</td><td class="чс">ДУ</td><td class="да">✓</td><td class="пл">11.2026&nbsp;г.</td></tr>
@@ -410,18 +412,18 @@ h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top
           </tbody>
         </table>
       </div>
-      <div class="планы">
-        <div class="план_год карта" data-к="2">
+      <div class="планы" data-к="2">
+        <div class="план_год карта">
           <div class="шапка_т">ПЛАН НА 2026&nbsp;г.</div>
           <div class="инстр"><span class="ии" aria-label="ИИ"></span>Инструмент ИИ «Тепловая карта»</div>
-          <div class="много">8 ДЗО(34 ПО)</div>
+          <div class="много">8 ДЗО<span class="по">(34 ПО)</span></div>
           <div class="список">ОМГ, ЭМГ, ММГ, КБМ, ОСК, ОТК, ОКК и КТО</div>
           <div class="тс">4 164 ТС</div>
         </div>
-        <div class="план_год карта" data-к="3">
+        <div class="план_год карта">
           <div class="шапка_т">ПЛАН НА 2027&nbsp;г.</div>
           <div class="инстр"><span class="ии" aria-label="ИИ"></span>Инструмент ИИ «Тепловая карта»</div>
-          <div class="много">15 ДЗО (14 ПО)</div>
+          <div class="много">15 ДЗО<span class="по">(14 ПО)</span></div>
           <div class="список">КОА, КТМ, УОГ, УО, «Дунга», ОМС, ККС, МЭМ, МТК, ПНХЗ, АНПЗ, ПКОП, КазГПЗ и Caspi Bitum</div>
           <div class="тс">1 417 ТС</div>
         </div>
