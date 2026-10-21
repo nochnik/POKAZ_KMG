@@ -165,9 +165,9 @@ h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top
 /* показатели сверху, сегменты ниже — колонки тянутся до низа, иначе
    транспортировка (одна строка) висит коротким огрызком рядом с добычей */
 .статус{display:flex;flex-direction:column;gap:18px;height:100%;min-height:0}
-/* первая и последняя карточки шире: «14 / 24» и «отставание от графика» длиннее
-   остальных; легенда — по содержимому */
-.показатели{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.25fr auto;gap:16px;opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease}
+/* первая карточка шире: «14 / 24» длиннее остальных; легенда — по содержимому.
+   21.10: карточка «отставание от графика» снята (Жанторе) — колонок стало четыре */
+.показатели{display:grid;grid-template-columns:1.3fr 1fr 1.1fr auto;gap:16px;opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease}
 .показатели.включён{opacity:1;transform:none}
 .показатель{display:flex;align-items:center;gap:16px;border:1px solid var(--рамка);border-radius:16px;padding:16px 18px;
   background:linear-gradient(180deg,var(--подложка),rgba(5,8,16,.6))}
@@ -297,18 +297,14 @@ h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top
         </div>
         <div class="показатель в_работе">
           <div class="значок"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></div>
-          <div class="крупно">7</div>
+          <div class="крупно">10</div>
           <div><div class="шапка">В работе</div><div class="пояс">внедрение / доработка</div></div>
         </div>
-        <div class="показатель отстаёт">
-          <div class="значок"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5.5v9"/><path d="M12 18.6v.1"/></svg></div>
-          <div class="крупно">3</div>
-          <div><div class="шапка">Отставание от графика</div><div class="пояс">затянутые сроки</div></div>
-        </div>
+        <!-- 21.10 (Жанторе: «по ЭНД надо убрать надписи, что отстаёт; вместо отстаёт напишите в работе»):
+             карточка «Отставание от графика» (3) снята, эти три ДЗО — в «В работе» (было 7, стало 10) -->
         <ul class="легенда">
           <li class="внедрено"><span class="полоска"></span>внедрено</li>
           <li class="в_работе"><span class="полоска"></span>в работе</li>
-          <li class="отстаёт"><span class="полоска"></span>отставание</li>
           <li><span class="плашка_ии">AI</span>+ ИИ</li>
         </ul>
       </div>
@@ -331,19 +327,19 @@ h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top
         </div>
         <div class="сегмент" data-к="3">
           <h3>ПЕРЕРАБОТКА И НЕФТЕХИМИЯ</h3>
-          <div class="сводка"><span class="внедрено">1 внедрено</span> / <span class="в_работе">2 в работе</span> / <span class="отстаёт">2 отстают</span></div>
+          <div class="сводка"><span class="внедрено">1 внедрено</span> / <span class="в_работе">4 в работе</span></div>
           <ul class="список_дзо">
             <li class="дзо внедрено"><span class="имя">ТОО «СП Caspi Bitum»</span><span class="плашка_ии">AI</span></li>
             <li class="дзо в_работе"><span class="имя">ТОО «ПКОП»</span><span class="срок">без ИИ</span></li>
             <li class="дзо в_работе"><span class="имя">ТОО «ПНХЗ»</span><span class="срок">30.09.26</span></li>
-            <li class="дзо отстаёт"><span class="имя">ТОО «АНПЗ»</span><span class="срок">31.10.26</span></li>
-            <li class="дзо отстаёт"><span class="имя">ТОО «KPI Inc.»</span><span class="срок">11.2026</span></li>
+            <li class="дзо в_работе"><span class="имя">ТОО «АНПЗ»</span><span class="срок">31.10.26</span></li>
+            <li class="дзо в_работе"><span class="имя">ТОО «KPI Inc.»</span><span class="срок">11.2026</span></li>
           </ul>
           <p class="прим">ПКОП: ЭНД действует, но требуется внедрение функционала ИИ.</p>
         </div>
         <div class="сегмент" data-к="4">
           <h3>НЕФТЕСЕРВИС</h3>
-          <div class="сводка"><span class="внедрено">6 внедрено</span> / <span class="в_работе">1 в работе</span> / <span class="отстаёт">1 отстаёт</span></div>
+          <div class="сводка"><span class="внедрено">6 внедрено</span> / <span class="в_работе">2 в работе</span></div>
           <ul class="список_дзо">
             <li class="дзо внедрено"><span class="имя">ТОО «Oil Construction Company»</span><span class="плашка_ии">AI</span></li>
             <li class="дзо внедрено"><span class="имя">ТОО «Кен-КурылысСервис»</span><span class="плашка_ии">AI</span></li>
@@ -352,7 +348,7 @@ h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top
             <li class="дзо внедрено"><span class="имя">ТОО «КазГПЗ»</span></li>
             <li class="дзо внедрено"><span class="имя">ТОО «Мангистауэнергомунай»</span></li>
             <li class="дзо в_работе"><span class="имя">ТОО «Oil Service Company»</span><span class="срок">01.09.26</span></li>
-            <li class="дзо отстаёт"><span class="имя">ТОО «УДТВ»</span><span class="срок">срок не определен</span></li>
+            <li class="дзо в_работе"><span class="имя">ТОО «УДТВ»</span><span class="срок">срок не определен</span></li>
           </ul>
         </div>
         <div class="сегмент" data-к="5">
