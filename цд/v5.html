@@ -572,7 +572,9 @@ body.финал #pilot{display:none}
   </div>
   <div id="pc-claim"></div>
   <!-- Предзагружаем сами плееры: смена src сбрасывала подготовку ролика. -->
-  <video id="pc-video" class="pc-main-video" data-src="numex_opt.mp4" controls muted loop playsinline preload="auto"></video>
+  <!-- 21.10 (Адиль: «убери упоминание этих продуктов Numex, tNavigator, и из скринов тоже»): в ролике закрыта
+       подпись «… TNavigator · модель рассчитана версией …» — копия numex_opt_без_названия.mp4, оригинал рядом не тронут -->
+  <video id="pc-video" class="pc-main-video" data-src="numex_opt_без_названия.mp4" controls muted loop playsinline preload="auto"></video>
   <video class="pc-main-video" data-src="drillspot_v5_3.mp4" controls muted loop playsinline preload="auto"></video>
   <div id="pc-carousel" role="region" aria-label="Кадры технико-экономической оценки">
     <!-- 21.10 (Жанторе: «со слайдов убрать название Numex optimize»): у трёх скриншотов ТЭО срезаны заголовок окна
@@ -2122,7 +2124,7 @@ const PROJECT_KICKERS = { plast:'ЦД пласта', skv:'ЦД скважины'
    скважина оставлены под прежними названиями. */
 /* ТЭО показывает три расчётных кадра вместо видеозаписи. */
 const RESERVOIR_CONTENT = {
-  1:{ file:'numex_opt.mp4', title:'Цифровой двойник пласта' },
+  1:{ file:'numex_opt_без_названия.mp4', title:'Цифровой двойник пласта' },
   2:{ images:true, title:'Технико-экономическая оценка' }
 };
 const ZONE_VIDEOS = {
