@@ -163,7 +163,7 @@ h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top
 .дзо dl div{display:flex;flex-direction:column;gap:1px}
 .дзо dt{font-size:15.5px;line-height:1.3;color:var(--приглуш)}
 .дзо dd{font-size:19px;line-height:1.3;color:var(--текст)}
-/* «кто делает» сверху, сроки прижаты книзу: у ЭМГ строк меньше, а строки «Договор» и даты ввода должны стоять на одной высоте во всех пяти колонках — как в исходнике */
+/* «кто делает» сверху, сроки прижаты книзу: у ЭМГ строк меньше, а строки сроков и даты ввода должны стоять на одной высоте во всех пяти колонках — как в исходнике */
 .дзо_сроки{margin-top:auto;padding-top:10px;border-top:1px solid var(--грань)}
 .дзо_ввод{padding:9px 14px;border-radius:12px;border:1px solid rgba(2,174,240,.4);background:rgba(2,174,240,.08)}
 .дзо_ввод span{display:block;font-size:15.5px;color:var(--кмг_свет)}
@@ -307,8 +307,7 @@ h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top
         <div class="дзо_знак"><img src="медиа/тумар_статус/эмг.jpg" alt="Логотип АО «Эмбамунайгаз»"></div>
         <div class="дзо_имя">АО «Эмбамунайгаз»</div>
         <dl><div><dt>АИС Тумар+<br>оборудование</dt><dd>ARIES Network</dd></div></dl>
-        <dl class="дзо_сроки">
-          <div><dt>Договор</dt><dd>04.06.2026</dd></div>
+        <dl class="дзо_сроки"><!-- строка «Договор» снята (Жанторе 21.10: «на слайде Тумар надо убрать пункт по договору») -->
           <div><dt>Поставка оборуд. (ожид.)</dt><dd>09.2026</dd></div>
           <div><dt>Обновление ПО, дообучение</dt><dd>В работе.</dd></div>
         </dl>
@@ -323,7 +322,6 @@ h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top
           <div><dt>Оборудование</dt><dd>МТК</dd></div>
         </dl>
         <dl class="дзо_сроки">
-          <div><dt>Договор</dt><dd>22.05.2026</dd></div>
           <div><dt>Поставка оборуд. (ожид.)</dt><dd>01.10.2026</dd></div>
           <div><dt>Установка АИС (ожид.)</dt><dd>01.11.2026</dd></div>
         </dl>
@@ -338,7 +336,6 @@ h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top
           <div><dt>Оборудование</dt><dd>МТК</dd></div>
         </dl>
         <dl class="дзо_сроки">
-          <div><dt>Договор</dt><dd>Гарантийное письмо</dd></div>
           <div><dt>Поставка оборуд. (ожид.)</dt><dd>31.11.2026</dd></div>
           <div><dt>Установка АИС (ожид.)</dt><dd>20.12.2026</dd></div>
         </dl>
@@ -353,7 +350,6 @@ h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top
           <div><dt>Оборудование</dt><dd>МТК</dd></div>
         </dl>
         <dl class="дзо_сроки">
-          <div><dt>Договор</dt><dd>Гарантийное письмо</dd></div>
           <div><dt>Поставка оборуд. (ожид.)</dt><dd>30.11.2026</dd></div>
           <div><dt>Установка АИС (ожид.)</dt><dd>20.12.2026</dd></div>
         </dl>
@@ -368,7 +364,6 @@ h2.заголовок{font-size:39px;font-weight:700;line-height:1.15;margin-top
           <div><dt>Оборудование</dt><dd>Тендер</dd></div>
         </dl>
         <dl class="дзо_сроки">
-          <div><dt>Договор</dt><dd>–</dd></div>
           <div><dt>Поставка оборуд. (ожид.)</dt><dd>01.12.2026</dd></div>
           <div><dt>Установка АИС (ожид.)</dt><dd>15.12.2026</dd></div>
         </dl>
