@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<!-- Кадр «Гипотеза №3» для короткого показа ЦД v12 (05.11.2026). Сценарий демонстрации делает акцент на
+     третьей гипотезе, а страница 10 показывала расчёт «Расширение ППД до 10 нагн. скважин» с вводом 4 нагн.
+     скважин — его на показе принимали за 4-ю гипотезу. Стиль повторяет кадры ппд_1…7 (белый лист, синяя
+     черта у заголовка), чтобы кадр не выпадал из ряда. Цифры только из двух источников: строка 3 таблицы
+     гипотез (ппд_1: 296,0 → 384,9, +88,9, 30 %) и итоговая строка расчёта e1019 (ппд_4). -->
+<style>
+@font-face{font-family:Унб;src:url(../../медиа/шрифты/унб_700_cyrillic.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Унб;src:url(../../медиа/шрифты/унб_700_latin.woff2) format('woff2');font-weight:700;unicode-range:U+0000-00FF}
+@font-face{font-family:Голос;src:url(../../медиа/шрифты/голос_400_cyrillic.woff2) format('woff2');font-weight:400}
+@font-face{font-family:Голос;src:url(../../медиа/шрифты/голос_400_latin.woff2) format('woff2');font-weight:400;unicode-range:U+0000-00FF}
+@font-face{font-family:Голос;src:url(../../медиа/шрифты/голос_600_cyrillic.woff2) format('woff2');font-weight:600}
+@font-face{font-family:Голос;src:url(../../медиа/шрифты/голос_600_latin.woff2) format('woff2');font-weight:600;unicode-range:U+0000-00FF}
+:root{--тёмный:#0F2747;--синий:#1A5E86;--голубой:#12A3E8;--зелёный:#2E8B47;--серый:#5B6B7E;--лист:#F2F7FC;--рамка:#D8E3EE}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;background:#fff;font-family:Голос,sans-serif;color:var(--тёмный)}
+.заг{position:absolute;left:56px;top:36px;display:flex;align-items:center;gap:22px}
+.заг i{width:8px;height:40px;border-radius:4px;background:var(--голубой)}
+.заг h1{font-family:Унб;font-weight:700;font-size:31px;letter-spacing:-.3px}
+.карта{position:absolute;background:#fff;border:1.5px solid var(--рамка);border-radius:18px}
+.диаграмма{left:56px;top:110px;width:1060px;height:600px;padding:34px 44px}
+.диаграмма h2{font-size:24px;font-weight:600;text-align:center}
+.диаграмма h2 span{color:var(--серый);font-weight:400}
+.столбцы{position:absolute;left:44px;right:44px;bottom:40px;height:440px;border-bottom:2px solid var(--рамка);display:flex;justify-content:center;gap:150px;align-items:flex-end}
+.ст{width:230px;position:relative;text-align:center}
+.ст b{display:block;border-radius:12px 12px 0 0}
+.ст em{position:absolute;left:0;right:0;font-style:normal;font-family:Унб;font-size:34px}
+.ст span{position:absolute;left:-40px;right:-40px;top:calc(100% + 12px);font-size:20px;color:var(--серый)}
+.прирост{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:2.5px dashed var(--зелёный);border-left:none;border-radius:0 14px 14px 0;color:var(--зелёный)}
+.прирост strong{font-family:Унб;font-size:30px;white-space:nowrap}
+.прирост small{font-size:21px;font-weight:600}
+.панель{left:1150px;top:110px;width:714px;height:600px;background:var(--лист);border:none;border-left:6px solid var(--голубой);
+  border-radius:6px 18px 18px 6px;padding:48px 50px;display:flex;flex-direction:column;justify-content:space-between}
+.панель h3{font-size:26px;font-weight:600;margin-bottom:8px}
+.панель p{font-size:23px;line-height:1.45}
+.мера{display:flex;align-items:center;gap:20px;font-size:24px;line-height:1.35;margin-top:18px}
+.мера i{flex:0 0 96px;height:72px;border-radius:16px;background:#fff;border:1.5px solid var(--рамка);display:flex;align-items:center;justify-content:center;
+  font-style:normal;font-family:Унб;font-size:22px;color:var(--синий)}
+.мера b{font-weight:600}
+.итог{font-size:24px;line-height:1.4}.итог div{margin-top:14px}
+.итог b{display:block;font-family:Унб;font-weight:700;font-size:44px;margin-top:4px}
+.итог .з{color:var(--зелёный)}
+.плитки{position:absolute;left:56px;right:56px;top:740px;height:250px;display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.плитки>div{background:var(--лист);border-radius:16px;padding:28px 26px;display:flex;flex-direction:column;justify-content:space-between}
+.плитки span{font-size:20px;color:var(--серый);line-height:1.3}
+.плитки b{font-family:Унб;font-size:31px;white-space:nowrap}
+.плитки small{font-size:21px;color:var(--серый);font-family:Голос;font-weight:400;margin-left:8px}
+.сноска{position:absolute;left:56px;right:56px;top:1008px;font-size:18px;color:var(--серый)}
+</style></head><body>
+<div class="заг"><i></i><h1>Оптимизация системы ППД, прогноз на 5 лет: Гипотеза №3</h1></div>
+
+<!-- Высоты столбцов: 440 px = 400 тыс. т; 296,0 → 325,6 px, 384,9 → 423,4 px -->
+<div class="карта диаграмма">
+  <h2>Добыча нефти за 5 лет <span>(2027–2031 гг., без ГТМ), тыс. т</span></h2>
+  <div class="столбцы">
+    <div class="ст"><b style="height:326px;background:var(--синий)"></b><em style="bottom:340px;color:var(--синий)">296,0</em><span>Базовый вариант</span></div>
+    <div class="ст"><b style="height:423px;background:var(--зелёный)"></b><em style="bottom:437px;color:var(--зелёный)">384,9</em><span>Гипотеза №3</span></div>
+  </div>
+  <!-- скобка прироста: от верха базового столбца (y = 600−40−326) до верха гипотезы (y = 600−40−423) -->
+  <div style="position:absolute;left:325px;top:233px;width:530px;border-top:2.5px dashed var(--зелёный);opacity:.6"></div>
+  <div class="прирост" style="left:854px;top:136px;width:150px;height:99px"></div>
+  <div style="position:absolute;left:830px;top:250px;width:210px;text-align:center;color:var(--зелёный)">
+    <div style="font-family:Унб;font-size:30px;white-space:nowrap">+88,9</div><div style="font-size:21px;font-weight:600">тыс. т · +30 %</div></div>
+</div>
+
+<div class="карта панель">
+  <div>
+    <h3>Что заложено в гипотезе</h3>
+    <div class="мера"><i>5→11</i><div><b>Расширение полимерного заводнения</b><br>с 5 до 11 скважин</div></div>
+    <div class="мера"><i>4</i><div><b>Приконтурное заводнение</b><br>на 4 скважинах</div></div>
+  </div>
+  <div class="итог">
+    <h3>Результат моделирования за 5 лет</h3>
+    <div>Добыча нефти<b>384,9 тыс. т</b></div>
+    <div>Прирост к базовому сценарию<b class="з">+88,9 тыс. т (+30 %)</b></div>
+  </div>
+</div>
+
+<div class="плитки">
+  <div><span>Нефть</span><b>384 937<small>т</small></b></div>
+  <div><span>Жидкость</span><b>2 705 117<small>т</small></b></div>
+  <div><span>Вода</span><b>2 320 180<small>т</small></b></div>
+  <div><span>Закачка воды</span><b>1 495 727<small>м³</small></b></div>
+  <div><span>Активных нагнетательных</span><b>15<small>скважин</small></b></div>
+  <div><span>Активных добывающих</span><b>96<small>скважин</small></b></div>
+</div>
+<div class="сноска">Лучший расчёт оптимизации e1019 (модель M2), меловой объект М2. Расчёт на укрупнённой сетке сверен с эталонной детальной моделью: расхождение меньше 2 %.</div>
+</body></html>
