@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Цифровой двойник · KMG.AIAN</title>
+<style>
+/* Один показ на двух проектах: Цифровой двойник месторождения (разведка и
+   добыча) и KMG.AIAN (маркетинг). Шаблон, токены палитры и навигация — как
+   в геораг.html, чтобы на стенде показ стоял с ним в одной семье: тот же
+   кадр 1920×1080, тот же кликер, та же пара шрифтов.
+
+   Контент — из материалов заказчика (Показы КМГ.pptx, презентация
+   руководителей КМГ). ЦД сжат из 15 исходных слайдов в 5: обзор уровней,
+   Первый актив (Восточный Молдабек), оптимизация ППД как главный результат
+   пласта, уровни скважины/наземки одним слайдом, Топ-12 как масштаб.
+   AIAN сжат из 9 слайдов в 3: что это, кейс дефицита, три живых вопроса.
+   Детальные графики ППД (7 почти одинаковых скринов) не переносим —
+   в HTML-показе один концептуальный график читается лучше. */
+:root{
+  --кмг:#02AEF0; --кмг_свет:#90D6F7;
+  --циан:#4FE3FF; --мята:#3EE6B8; --янтарь:#F0AE4A; --зелёный:#3ED598; --красный:#FF5A4F;
+  --фон0:#050810; --фон1:#0C1626;
+  --грань:#1B2E48; --грань_мягкая:#142338;
+  --текст:#D7E2F2; --текст2:#AFC0D8; --приглуш:#7C8DA6;
+}
+@font-face{font-family:'Unbounded';font-weight:500 700;font-display:swap;
+  src:url('медиа/шрифты/унб_700_cyrillic.woff2') format('woff2');
+  unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Unbounded';font-weight:500 700;font-display:swap;
+  src:url('медиа/шрифты/унб_700_latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Golos Text';font-weight:400 600;font-display:swap;
+  src:url('медиа/шрифты/голос_400_cyrillic.woff2') format('woff2');
+  unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Golos Text';font-weight:400 600;font-display:swap;
+  src:url('медиа/шрифты/голос_400_latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+2000-206F}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:#000;color:var(--текст);overflow:hidden;
+  font-family:'Golos Text',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;touch-action:manipulation}
+.дисплей{font-family:'Unbounded',system-ui,sans-serif;letter-spacing:.01em}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--кмг);outline-offset:4px;border-radius:4px}
+
+#обёртка{position:fixed;inset:0;overflow:hidden;background:var(--фон0)}
+#кадр{width:1920px;height:1080px;position:absolute;left:50%;top:50%;
+  margin-left:-960px;margin-top:-540px;transform-origin:center center;
+  background:var(--фон0);overflow:hidden}
+#кадр::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(1200px 620px at 50% -12%, rgba(2,174,240,.14), transparent 68%),
+    radial-gradient(900px 520px at 92% 108%, rgba(62,213,152,.07), transparent 70%),
+    linear-gradient(180deg, #060B16 0%, var(--фон0) 55%, #04070E 100%)}
+#кадр::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;z-index:0;
+  background-image:
+    linear-gradient(rgba(27,46,72,.30) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(27,46,72,.30) 1px, transparent 1px);
+  background-size:96px 96px;
+  -webkit-mask-image:radial-gradient(1400px 900px at 50% 45%, #000 30%, transparent 82%);
+          mask-image:radial-gradient(1400px 900px at 50% 45%, #000 30%, transparent 82%)}
+
+.слайд{position:absolute;inset:0;padding:80px 98px 150px;display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transform:translateY(16px);
+  transition:opacity .42s ease, transform .42s ease, visibility 0s .42s}
+.слайд.виден{opacity:1;visibility:visible;transform:none;transition:opacity .42s ease, transform .42s ease}
+@media (prefers-reduced-motion: reduce){
+  .слайд{transition:opacity .01s linear, visibility 0s .01s;transform:none}
+  .слайд.виден{transition:opacity .01s linear}
+}
+.бровь{font-size:19px;letter-spacing:.22em;text-transform:uppercase;color:var(--приглуш)}
+.бровь .передел{color:var(--кмг)}
+.бровь .передел.маркет{color:var(--янтарь)}
+h2.заголовок{font-size:47.5px;font-weight:700;line-height:1.12;margin-top:12px;max-width:1500px}
+.идея{margin-top:12px;font-size:23px;line-height:1.5;color:var(--текст2);max-width:1540px}
+.полотно{position:relative;margin-top:26px;flex:1}
+
+[data-к]{opacity:0;transform:translateY(10px);transition:opacity .45s ease, transform .45s cubic-bezier(.2,.7,.3,1)}
+[data-к].включён{opacity:1;transform:none}
+svg [data-к]{transition:opacity .45s ease}
+
+/* ===== обложка ===== */
+.обл{display:flex;flex-direction:column;justify-content:center;gap:26px;padding:0 20px}
+.обл .бровь{font-size:22px}
+.обл h1{font-size:118px;line-height:1;letter-spacing:-.01em;font-weight:700}
+.обл .град{background:linear-gradient(100deg,#BFF2FF 2%,var(--циан) 40%,var(--мята) 94%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.обл .пара{display:flex;gap:18px;flex-wrap:wrap;margin-top:6px}
+.обл .пилюля{font-family:'Unbounded',sans-serif;font-size:24px;font-weight:600;
+  padding:16px 32px;border-radius:999px;border:1.5px solid var(--кмг);color:var(--кмг);
+  background:rgba(2,174,240,.08);box-shadow:0 0 36px rgba(2,174,240,.18)}
+.обл .пилюля.м{color:var(--янтарь);border-color:var(--янтарь);
+  background:rgba(240,174,74,.07);box-shadow:0 0 36px rgba(240,174,74,.17)}
+.обл .сноска{margin-top:30px;font-size:22px;color:var(--приглуш);max-width:1400px;line-height:1.5}
+
+/* ===== ЦД: 3 уровня (разрез) =====
+   Сначала пробовал CSS-пирамиду через rotateX+rotateZ — на экране получались
+   три плоских прямоугольника, вылезающие на текстовую колонку, и парящие
+   «качалки». Отменил; теперь — простой SVG-разрез скважины сбоку: поверхность
+   с качалкой наверху, ствол скважины вниз, слои коллектора внизу. */
+.уровни{display:grid;grid-template-columns:340px 1fr;gap:60px;height:100%;min-height:0;align-items:stretch}
+.разрез{position:relative;display:flex;align-items:stretch;justify-content:center;
+  border:1px solid var(--грань);border-radius:20px;overflow:hidden;
+  background:linear-gradient(180deg,#0C1626 0%,#050810 55%,#02070F 100%)}
+.разрез svg{width:100%;height:100%;display:block}
+.уровни .текст{display:flex;flex-direction:column;gap:22px}
+.уровни .уровень{border:1px solid var(--грань);border-radius:20px;padding:22px 28px;
+  background:linear-gradient(180deg,rgba(12,22,38,.85),rgba(5,8,16,.55))}
+.уровни .уровень .номер{display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;border-radius:12px;background:rgba(2,174,240,.14);
+  border:1px solid var(--кмг);color:var(--кмг);font-family:'Unbounded',sans-serif;font-weight:700;font-size:20px}
+.уровни .уровень.м .номер{background:rgba(62,230,184,.14);border-color:var(--мята);color:var(--мята)}
+.уровни .уровень.я .номер{background:rgba(240,174,74,.14);border-color:var(--янтарь);color:var(--янтарь)}
+.уровни .уровень h3{display:flex;gap:16px;align-items:center;font-size:30px;font-weight:700;line-height:1.15}
+.уровни .уровень p{margin-top:12px;font-size:21px;line-height:1.5;color:var(--текст2);max-width:900px}
+
+/* ===== Первый актив — цифры ===== */
+.актив{display:grid;grid-template-columns:1fr 1fr;gap:32px;height:100%;min-height:0}
+.актив .карточка{border:1px solid var(--грань);border-radius:22px;padding:32px 38px;
+  background:linear-gradient(180deg,rgba(12,22,38,.85),rgba(5,8,16,.55));
+  display:flex;flex-direction:column}
+.актив .карточка.эффект{border-color:rgba(62,230,184,.45);
+  background:linear-gradient(180deg,rgba(62,230,184,.09),rgba(5,8,16,.55))}
+.актив .шапка{font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:var(--приглуш)}
+.актив .карточка.эффект .шапка{color:var(--мята)}
+.актив .заг{margin-top:6px;font-size:34px;font-weight:700;line-height:1.1}
+.актив .место{margin-top:8px;font-size:20px;color:var(--текст2)}
+.актив .числа{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.актив .число{border-top:1px solid var(--грань_мягкая);padding-top:14px}
+.актив .число .пояс{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--приглуш)}
+.актив .число .n{margin-top:6px;font-family:'Unbounded',sans-serif;font-weight:700;font-size:40px;color:var(--текст);line-height:1.05}
+.актив .карточка.эффект .число .n{color:var(--мята)}
+.актив .число .п{margin-top:4px;font-size:17px;color:var(--текст2);line-height:1.35}
+
+/* ===== ППД график ===== */
+.ппд{display:grid;grid-template-columns:1fr 540px;gap:48px;height:100%}
+.ппд_график{border:1px solid var(--грань);border-radius:22px;padding:28px 28px 20px;
+  background:linear-gradient(180deg,rgba(12,22,38,.85),rgba(5,8,16,.55));display:flex;flex-direction:column}
+.ппд_график .шапка{font-size:17px;letter-spacing:.18em;text-transform:uppercase;color:var(--приглуш)}
+.ппд_график h3{font-size:28px;font-weight:700;margin-top:8px}
+.ппд_график svg{display:block;width:100%;height:auto;margin-top:16px;flex:1}
+.ппд_график .подпись{margin-top:8px;font-size:16px;color:var(--приглуш)}
+.ппд_правая{display:flex;flex-direction:column;gap:22px}
+.ппд_правая .число_крупно{padding:30px 32px;border-radius:22px;border:1px solid rgba(62,230,184,.45);
+  background:rgba(62,230,184,.09)}
+.ппд_правая .число_крупно .k{font-family:'Unbounded',sans-serif;font-size:72px;font-weight:700;color:var(--мята);line-height:1}
+.ппд_правая .число_крупно .п{margin-top:10px;font-size:22px;color:var(--текст);line-height:1.4}
+.ппд_правая .список{padding:24px 30px;border:1px solid var(--грань);border-radius:22px;
+  background:linear-gradient(180deg,rgba(12,22,38,.85),rgba(5,8,16,.55))}
+.ппд_правая .список h4{font-size:20px;letter-spacing:.14em;text-transform:uppercase;color:var(--кмг);margin-bottom:16px}
+.ппд_правая .список li{list-style:none;position:relative;padding-left:26px;margin-top:14px;font-size:21px;line-height:1.4;color:var(--текст2)}
+.ппд_правая .список li:first-child{margin-top:0}
+.ппд_правая .список li::before{content:"";position:absolute;left:0;top:11px;width:10px;height:10px;border-radius:50%;background:var(--кмг);box-shadow:0 0 10px rgba(2,174,240,.7)}
+.ппд_правая .список li b{color:var(--текст);font-weight:700}
+
+/* ===== ЦД скважины + наземки ===== */
+.два_уровня{display:grid;grid-template-columns:1fr 1fr;gap:36px;height:100%}
+.два_уровня .уровень{border:1px solid var(--грань);border-radius:22px;padding:34px 40px;
+  background:linear-gradient(180deg,rgba(12,22,38,.85),rgba(5,8,16,.55));display:flex;flex-direction:column}
+.два_уровня .уровень.м{border-color:rgba(62,230,184,.45);background:linear-gradient(180deg,rgba(62,230,184,.08),rgba(5,8,16,.55))}
+.два_уровня .уровень.я{border-color:rgba(240,174,74,.45);background:linear-gradient(180deg,rgba(240,174,74,.08),rgba(5,8,16,.55))}
+.два_уровня .номер_б{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:14px;
+  font-family:'Unbounded',sans-serif;font-weight:700;font-size:28px}
+.два_уровня .уровень.м .номер_б{background:rgba(62,230,184,.15);border:1.5px solid var(--мята);color:var(--мята)}
+.два_уровня .уровень.я .номер_б{background:rgba(240,174,74,.15);border:1.5px solid var(--янтарь);color:var(--янтарь)}
+.два_уровня h3{margin-top:18px;font-size:34px;font-weight:700;line-height:1.1}
+.два_уровня .что{margin-top:14px;font-size:22px;line-height:1.5;color:var(--текст2);max-width:620px}
+.два_уровня .пункты{margin-top:auto;padding-top:24px;display:flex;flex-direction:column;gap:14px}
+.два_уровня .пункт{display:flex;gap:16px;align-items:baseline;font-size:20px;line-height:1.45;color:var(--текст2)}
+.два_уровня .пункт b{color:var(--текст);font-weight:700;font-family:'Unbounded',sans-serif;font-size:26px;min-width:110px;text-align:right}
+.два_уровня .уровень.м .пункт b{color:var(--мята)}
+.два_уровня .уровень.я .пункт b{color:var(--янтарь)}
+
+/* ===== Топ-12 ===== */
+.топ12{display:grid;grid-template-columns:580px 1fr;gap:56px;height:100%}
+.топ12_суть{display:flex;flex-direction:column;gap:22px}
+.топ12_суть .большое{font-family:'Unbounded',sans-serif;font-weight:700;font-size:92px;line-height:1;color:var(--кмг)}
+.топ12_суть .большое small{font-size:36px;color:var(--текст);font-weight:400}
+.топ12_суть .подпись_б{font-size:22px;color:var(--текст2);line-height:1.5;max-width:520px}
+.топ12_суть .три_цифры{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}
+.топ12_суть .тройка{border:1px solid var(--грань);border-radius:16px;padding:20px 22px;
+  background:linear-gradient(180deg,rgba(12,22,38,.85),rgba(5,8,16,.55))}
+.топ12_суть .тройка .ш{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--приглуш)}
+.топ12_суть .тройка .n{margin-top:6px;font-family:'Unbounded',sans-serif;font-weight:700;font-size:26px;color:var(--мята);white-space:nowrap}
+.топ12_суть .тройка .п{margin-top:4px;font-size:16px;color:var(--текст2);line-height:1.35}
+.топ12_карта{position:relative;border:1px solid var(--грань);border-radius:22px;padding:28px 32px;
+  background:linear-gradient(180deg,rgba(12,22,38,.85),rgba(5,8,16,.55));overflow:hidden}
+.топ12_карта h3{font-size:20px;letter-spacing:.16em;text-transform:uppercase;color:var(--приглуш)}
+.области{margin-top:14px;display:flex;flex-direction:column;gap:14px}
+.обл_строка{border-top:1px dashed var(--грань);padding-top:12px}
+.обл_строка:first-child{border-top:none;padding-top:0}
+.обл_строка .имя{font-family:'Unbounded',sans-serif;font-weight:700;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--кмг)}
+.обл_строка .дзо{margin-top:4px;font-size:16px;color:var(--приглуш)}
+.обл_строка .мр{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
+.обл_строка .мр span{padding:5px 12px;border-radius:999px;border:1px solid var(--грань);background:rgba(2,174,240,.06);font-size:15px;color:var(--текст)}
+
+/* ===== AIAN: что это ===== */
+.аиан_что{display:grid;grid-template-columns:1fr 760px;gap:60px;height:100%}
+.аиан_суть{display:flex;flex-direction:column;gap:22px}
+.аиан_суть h3{font-family:'Unbounded',sans-serif;font-size:36px;font-weight:700;line-height:1.1;color:var(--янтарь)}
+.аиан_суть p{font-size:22px;line-height:1.5;color:var(--текст2)}
+.аиан_суть .хайлайт{padding:20px 26px;border-radius:18px;border:1px solid rgba(240,174,74,.45);background:rgba(240,174,74,.08);
+  font-size:22px;line-height:1.5;color:var(--текст)}
+.аиан_суть .хайлайт b{color:var(--янтарь)}
+.схема{border:1px solid var(--грань);border-radius:22px;padding:28px 30px;
+  background:linear-gradient(180deg,rgba(12,22,38,.85),rgba(5,8,16,.55));display:flex;flex-direction:column}
+.схема h4{font-size:17px;letter-spacing:.18em;text-transform:uppercase;color:var(--приглуш)}
+.схема svg{display:block;width:100%;height:auto;margin-top:10px;flex:1}
+
+/* ===== Кейс дефицита ===== */
+.кейс{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;height:100%}
+.кейс .этап{border:1px solid var(--грань);border-radius:22px;padding:30px 32px;
+  background:linear-gradient(180deg,rgba(12,22,38,.85),rgba(5,8,16,.55));display:flex;flex-direction:column}
+.кейс .этап.проблема{border-color:rgba(255,90,79,.45);background:linear-gradient(180deg,rgba(255,90,79,.08),rgba(5,8,16,.55))}
+.кейс .этап.решения{border-color:rgba(240,174,74,.45);background:linear-gradient(180deg,rgba(240,174,74,.08),rgba(5,8,16,.55))}
+.кейс .этап.итог{border-color:rgba(62,230,184,.45);background:linear-gradient(180deg,rgba(62,230,184,.08),rgba(5,8,16,.55))}
+.кейс .ш{font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:var(--приглуш)}
+.кейс .этап.проблема .ш{color:var(--красный)}
+.кейс .этап.решения .ш{color:var(--янтарь)}
+.кейс .этап.итог .ш{color:var(--мята)}
+.кейс h3{margin-top:10px;font-size:30px;font-weight:700;line-height:1.1}
+.кейс .txt{margin-top:20px;font-size:21px;line-height:1.5;color:var(--текст2)}
+.кейс ul{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.кейс li{position:relative;padding-left:26px;font-size:20px;line-height:1.4;color:var(--текст)}
+.кейс li::before{content:"";position:absolute;left:0;top:10px;width:10px;height:10px;border-radius:50%;background:var(--янтарь)}
+.кейс .финал{margin-top:auto;padding-top:24px;font-family:'Unbounded',sans-serif;font-weight:700;font-size:28px;line-height:1.2;color:var(--мята)}
+
+/* ===== 3 вопроса ===== */
+.вопросы{display:grid;grid-template-columns:1fr 1fr 1fr;gap:26px;height:100%}
+.вопрос{border:1px solid var(--грань);border-radius:22px;padding:26px 28px;
+  background:linear-gradient(180deg,rgba(12,22,38,.85),rgba(5,8,16,.55));display:flex;flex-direction:column;gap:16px}
+.вопрос .бэйдж{font-family:'Unbounded',sans-serif;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--янтарь)}
+.вопрос .q{padding:16px 20px;border-radius:14px;border:1px solid rgba(240,174,74,.4);background:rgba(240,174,74,.08);font-size:19px;color:var(--текст);line-height:1.4}
+.вопрос .q::before{content:"Вопрос";display:block;font-family:'Unbounded',sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--янтарь);margin-bottom:6px}
+.вопрос .a{flex:1;font-size:18px;line-height:1.5;color:var(--текст2)}
+.вопрос .a::before{content:"Ответ KMG.AIAN";display:block;font-family:'Unbounded',sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--мята);margin-bottom:10px}
+.вопрос .a b{color:var(--текст);font-weight:700}
+.вопрос .a em{color:var(--мята);font-style:normal;font-weight:700}
+
+/* ===== низ ===== */
+.низ{position:absolute;left:0;right:0;bottom:0;height:100px;display:flex;align-items:center;
+  padding:0 58px;gap:30px;z-index:5}
+#лого{height:44px;filter:brightness(0) invert(1) drop-shadow(0 0 14px rgba(79,227,255,.22));opacity:.75}
+.точки{display:flex;gap:10px;margin-left:auto}
+.точки button{width:12px;height:12px;border-radius:50%;background:rgba(124,141,166,.3);transition:background .2s,width .2s;padding:0}
+.точки button:hover{background:rgba(124,141,166,.6)}
+.точки button[aria-current="true"]{background:var(--кмг);width:36px;border-radius:6px}
+.счётчик{font-family:'Unbounded',sans-serif;font-size:14px;letter-spacing:.14em;color:var(--приглуш);min-width:100px;text-align:right}
+</style>
+</head>
+<body>
+<div id="обёртка">
+<div id="кадр">
+
+<!-- ================= 0. обложка ================= -->
+<section class="слайд виден обл" id="с0" aria-label="Обложка — Цифровой двойник и KMG.AIAN">
+  <div class="бровь">КазМунайГаз · показ на стенде · KIOGE</div>
+  <h1 class="дисплей">Цифровой двойник<br><span class="град">и KMG.AIAN</span></h1>
+  <div class="пара">
+    <span class="пилюля">Добыча · Цифровой двойник</span>
+    <span class="пилюля м">Маркетинг · KMG.AIAN</span>
+  </div>
+  <p class="сноска">Два проекта в одной программе цифровой цепочки КМГ. Цифровой двойник — на первом
+    активе (м/р «Восточный Молдабек») и на Топ-12 месторождениях, дающих 90 % добычи. KMG.AIAN —
+    единый ИИ-контур топливного баланса страны: НПЗ, КТЖ, КГД, Министерство энергетики.</p>
+</section>
+
+<!-- ================= 1. ЦД — три уровня =================
+     Исходные слайды 13 и 25-26 pptx сведены в один: 3D-«взрыв» цифровой
+     копии месторождения — наземка, скважины, пласт. У каждого уровня — своя
+     функция и свой цвет (пласт циан, скважины мята, наземка янтарь). -->
+<section class="слайд" id="с1" aria-label="ЦД — три уровня">
+  <div class="бровь"><span class="передел">Добыча</span> · цифровой двойник с применением ИИ</div>
+  <h2 class="заголовок дисплей">Три уровня одной цифровой копии месторождения</h2>
+  <p class="идея">Пласт, скважина, наземная инфраструктура — три отдельных цифровых двойника,
+    работающих как одна модель. Каждый уровень решает свою задачу, а связи между ними дают
+    расчёт сценариев целиком: как изменится добыча, если изменить ППД или поменять режим скважин.</p>
+
+  <div class="полотно уровни">
+    <div class="разрез" data-к="1">
+      <svg viewBox="0 0 340 740" preserveAspectRatio="xMidYMid meet" aria-label="Разрез скважины: наземка, ствол, пласт">
+        <defs>
+          <linearGradient id="небо" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0C1626"/>
+            <stop offset="1" stop-color="#050810"/>
+          </linearGradient>
+          <linearGradient id="земля" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1B2E48"/>
+            <stop offset="1" stop-color="#0C1626"/>
+          </linearGradient>
+          <linearGradient id="слой1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="rgba(2,174,240,.40)"/>
+            <stop offset="1" stop-color="rgba(2,174,240,.15)"/>
+          </linearGradient>
+          <linearGradient id="слой2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="rgba(79,227,255,.45)"/>
+            <stop offset="1" stop-color="rgba(79,227,255,.18)"/>
+          </linearGradient>
+        </defs>
+
+        <!-- небо -->
+        <rect x="0" y="0" width="340" height="230" fill="url(#небо)"/>
+
+        <!-- качалка на поверхности (виден весь станок-качалка) -->
+        <g transform="translate(170 230)" data-к="4">
+          <!-- основание -->
+          <rect x="-65" y="-6" width="130" height="10" fill="#634515" rx="2"/>
+          <!-- стойка-пирамида -->
+          <polygon points="-24,-6 24,-6 11,-100 -11,-100" fill="rgba(240,174,74,.35)" stroke="#F0AE4A" stroke-width="2"/>
+          <!-- внутренние распорки -->
+          <line x1="-24" y1="-6" x2="11" y2="-100" stroke="#F0AE4A" stroke-width="1.2" opacity=".6"/>
+          <line x1="24" y1="-6" x2="-11" y2="-100" stroke="#F0AE4A" stroke-width="1.2" opacity=".6"/>
+          <!-- коромысло -->
+          <rect x="-56" y="-112" width="112" height="14" rx="3" fill="#F0AE4A"/>
+          <!-- противовес слева (круг) -->
+          <circle cx="-56" cy="-105" r="18" fill="#634515" stroke="#F0AE4A" stroke-width="2"/>
+          <!-- голова справа (лошадиная голова) -->
+          <path d="M44 -105 L60 -90 L52 -78 L38 -92 Z" fill="#F0AE4A"/>
+          <!-- шток в землю -->
+          <line x1="48" y1="-82" x2="48" y2="4" stroke="#F0AE4A" stroke-width="3"/>
+        </g>
+
+        <!-- линия поверхности -->
+        <line x1="0" y1="232" x2="340" y2="232" stroke="#F0AE4A" stroke-width="2" opacity=".85"/>
+
+        <!-- ярлык: Уровень 3 — Наземка -->
+        <g font-family="Unbounded" data-к="4">
+          <text x="18" y="202" font-size="12" letter-spacing="2" fill="#7C8DA6">УРОВЕНЬ 3</text>
+          <text x="18" y="224" font-size="20" font-weight="700" fill="#F0AE4A">Наземка</text>
+        </g>
+
+        <!-- слои земли (общий фон под) -->
+        <rect x="0" y="232" width="340" height="508" fill="url(#земля)"/>
+
+        <!-- ствол скважины вертикальный до пласта -->
+        <g data-к="3">
+          <rect x="216" y="232" width="12" height="268" fill="#3EE6B8" opacity=".9"/>
+          <!-- хвостовик в коллектор -->
+          <path d="M222 500 Q222 540 280 560" stroke="#3EE6B8" stroke-width="7" fill="none"/>
+          <circle cx="280" cy="560" r="7" fill="#3EE6B8"/>
+        </g>
+        <g font-family="Unbounded" data-к="3">
+          <text x="18" y="400" font-size="12" letter-spacing="2" fill="#7C8DA6">УРОВЕНЬ 2</text>
+          <text x="18" y="422" font-size="20" font-weight="700" fill="#3EE6B8">Скважины</text>
+        </g>
+
+        <!-- коллектор: три слоя внизу -->
+        <g data-к="2">
+          <rect x="0" y="540" width="340" height="60" fill="url(#слой2)"/>
+          <rect x="0" y="600" width="340" height="70" fill="url(#слой1)"/>
+          <rect x="0" y="670" width="340" height="70" fill="rgba(2,174,240,.28)"/>
+          <line x1="0" y1="540" x2="340" y2="540" stroke="#4FE3FF" stroke-width="1" opacity=".6"/>
+          <line x1="0" y1="600" x2="340" y2="600" stroke="#4FE3FF" stroke-width="1" opacity=".4"/>
+          <line x1="0" y1="670" x2="340" y2="670" stroke="#4FE3FF" stroke-width="1" opacity=".4"/>
+        </g>
+        <g font-family="Unbounded" data-к="2">
+          <text x="18" y="708" font-size="12" letter-spacing="2" fill="#7C8DA6">УРОВЕНЬ 1</text>
+          <text x="18" y="730" font-size="20" font-weight="700" fill="#4FE3FF">Пласт</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="текст">
+      <div class="уровень" data-к="2">
+        <h3><span class="номер">1</span>Цифровой двойник пласта</h3>
+        <p>Геолого-гидродинамическая модель (ГГДМ) считает, что происходит в коллекторе.
+          Через неё КМГ оптимизирует систему ППД и выбирает, где бурить, чтобы вырастить КИН.</p>
+      </div>
+      <div class="уровень м" data-к="3">
+        <h3><span class="номер">2</span>Цифровой двойник скважины</h3>
+        <p>Расчёт работы каждой скважины: наклонно-направленная или горизонтальная, выбор ГНО,
+          технологический режим. Оцифровка истории простоев и межремонтного периода.</p>
+      </div>
+      <div class="уровень я" data-к="4">
+        <h3><span class="номер">3</span>Цифровой двойник добычи и наземной инфраструктуры</h3>
+        <p>Трубопроводы, насосные, замерные узлы — на одной схеме с притоком. Интеллектуальное
+          месторождение: план против факта в реальном времени, сигналы по отклонениям.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2. Первый актив — Восточный Молдабек =================
+     С pptx слайда 14: справочная + «что уже сделано». Два столбца: слева
+     состояние (цифры по активу), справа эффекты (цифры по росту). Эффекты
+     выделены мятой — это достигнутое, не планы. -->
+<section class="слайд" id="с2" aria-label="Первый актив — Восточный Молдабек">
+  <div class="бровь"><span class="передел">Добыча</span> · первый актив</div>
+  <h2 class="заголовок дисплей">м/р «Восточный Молдабек» — первое месторождение с цифровым двойником</h2>
+  <p class="идея">Атырауская область, АО «Эмбамунайгаз». Построены все три уровня двойника.
+    Результаты — не план на 2030, а то, что уже посчитано и заходит в разработку.</p>
+
+  <div class="полотно актив">
+    <div class="карточка" data-к="1">
+      <div class="шапка">Справочная · что есть на активе</div>
+      <div class="заг">м/р «Восточный Молдабек»</div>
+      <div class="место">Атырауская обл. · АО «Эмбамунайгаз»</div>
+      <div class="числа">
+        <div class="число"><div class="пояс">Остаточные извлекаемые</div><div class="n">14,8 млн т</div><div class="п">по запасам</div></div>
+        <div class="число"><div class="пояс">Извлечено</div><div class="n">36,7 %</div><div class="п">от начальных</div></div>
+        <div class="число"><div class="пояс">Фонд скважин</div><div class="n">421</div><div class="п">действующих</div></div>
+        <div class="число"><div class="пояс">Добыча с начала года</div><div class="n">237,1 тыс. т</div><div class="п">нефти</div></div>
+      </div>
+    </div>
+
+    <div class="карточка эффект" data-к="2">
+      <div class="шапка">Эффект · что дал двойник</div>
+      <div class="заг">600 вариантов — не полями, а расчётом</div>
+      <div class="место">Сценарии посчитаны на ГГДМ и выбраны лучшие</div>
+      <div class="числа">
+        <div class="число"><div class="пояс">Выявленный потенциал</div><div class="n">+161 тыс. т</div><div class="п">нефти дополнительно</div></div>
+        <div class="число"><div class="пояс">Коэффициент извлечения</div><div class="n">14 → 30 %</div><div class="п">по решениям двойника</div></div>
+        <div class="число"><div class="пояс">Оптимизация бурения</div><div class="n">6 → 2</div><div class="п">наклонных сменились на горизонтальные</div></div>
+        <div class="число"><div class="пояс">Межремонтный период</div><div class="n">550 → 700 сут</div><div class="п">по рекомендациям</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3. ЦД пласта — оптимизация ППД =================
+     В pptx шло 7 скриншотов одного и того же графика оптимизации с разными
+     гипотезами — в HTML это один концептуальный график (расчёт против
+     базового сценария) + главная цифра +161 тыс. т. -->
+<section class="слайд" id="с3" aria-label="ЦД пласта — оптимизация системы ППД">
+  <div class="бровь"><span class="передел">Добыча</span> · цифровой двойник пласта</div>
+  <h2 class="заголовок дисплей">Оптимизация системы ППД — прогноз на 5 лет</h2>
+  <p class="идея">Двойник прогоняет сотни сценариев изменения поддержания пластового давления
+    и возвращает лучший: сколько нагнетать, куда и в каком режиме, чтобы целевая функция
+    (накопленная добыча) выросла против базового варианта.</p>
+
+  <div class="полотно ппд">
+    <div class="ппд_график" data-к="1">
+      <div class="шапка">Ход оптимизации · 1 020 расчётов</div>
+      <h3>Целевая функция — накопленная добыча нефти</h3>
+      <svg viewBox="0 0 900 460" preserveAspectRatio="none" aria-label="График хода оптимизации">
+        <defs>
+          <linearGradient id="гр_мята" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3EE6B8" stop-opacity=".35"/>
+            <stop offset="1" stop-color="#3EE6B8" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <!-- оси -->
+        <g stroke="#1B2E48" stroke-width="1">
+          <line x1="80" y1="40" x2="80" y2="400"/>
+          <line x1="80" y1="400" x2="870" y2="400"/>
+        </g>
+        <g fill="#7C8DA6" font-family="Golos Text" font-size="13">
+          <text x="60" y="404" text-anchor="end">200k</text>
+          <text x="60" y="314" text-anchor="end">275k</text>
+          <text x="60" y="224" text-anchor="end">325k</text>
+          <text x="60" y="134" text-anchor="end">375k</text>
+          <text x="60" y="44"  text-anchor="end">395k</text>
+          <text x="80"  y="430" text-anchor="middle">0</text>
+          <text x="275" y="430" text-anchor="middle">200</text>
+          <text x="470" y="430" text-anchor="middle">500</text>
+          <text x="665" y="430" text-anchor="middle">800</text>
+          <text x="860" y="430" text-anchor="middle">1020</text>
+          <text x="470" y="454" text-anchor="middle" fill="#AFC0D8">расчёты</text>
+        </g>
+        <!-- базовый -->
+        <circle cx="90" cy="380" r="7" fill="#F0AE4A" stroke="#F0AE4A" stroke-width="2"/>
+        <text x="110" y="384" fill="#F0AE4A" font-family="Golos Text" font-size="14">базовый · 200 000 т</text>
+        <!-- облако сценариев (растущая кривая + точки) -->
+        <path d="M80 400 Q220 220 400 150 T870 90" stroke="#4FE3FF" stroke-width="2.5" fill="none" opacity=".7"/>
+        <path d="M80 400 Q220 220 400 150 T870 90 L870 400 L80 400 Z" fill="url(#гр_мята)" opacity=".6"/>
+        <g fill="#3EE6B8" opacity=".85">
+          <circle cx="135" cy="320" r="2"/><circle cx="170" cy="275" r="2"/><circle cx="195" cy="240" r="2"/>
+          <circle cx="240" cy="210" r="2"/><circle cx="280" cy="195" r="2"/><circle cx="320" cy="175" r="2"/>
+          <circle cx="360" cy="165" r="2"/><circle cx="410" cy="150" r="2"/><circle cx="460" cy="140" r="2"/>
+          <circle cx="510" cy="130" r="2"/><circle cx="560" cy="120" r="2"/><circle cx="610" cy="113" r="2"/>
+          <circle cx="660" cy="108" r="2"/><circle cx="710" cy="103" r="2"/><circle cx="760" cy="98" r="2"/>
+          <circle cx="810" cy="93" r="2"/>
+        </g>
+        <!-- лучший -->
+        <circle cx="862" cy="90" r="9" fill="#F0AE4A" stroke="#fff" stroke-width="2"/>
+        <text x="850" y="72" text-anchor="end" fill="#fff" font-family="Golos Text" font-size="14">лучший · 384 937 т</text>
+      </svg>
+      <div class="подпись">точки — расчёты двойника, оранжевые — базовый и лучший сценарии</div>
+    </div>
+
+    <div class="ппд_правая">
+      <div class="число_крупно" data-к="2">
+        <div class="k">+161 тыс. т</div>
+        <div class="п">нефти дополнительно к базе — выявленный потенциал только по оптимизации ППД</div>
+      </div>
+      <div class="список" data-к="3">
+        <h4>Что считает двойник пласта</h4>
+        <ul>
+          <li>объёмы закачки и отбора по <b>каждой скважине</b></li>
+          <li>перераспределение жидкости <b>между участками</b></li>
+          <li>перевод части фонда <b>на горизонтальный профиль</b></li>
+          <li>целевая функция — <b>накопленная добыча</b> за 5 лет</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4. ЦД скважины + ЦД наземки =================
+     Два уровня одним слайдом — экономия слайдов, каждый уровень одной
+     карточкой, с ключевыми результатами. -->
+<section class="слайд" id="с4" aria-label="ЦД скважины и наземной инфраструктуры">
+  <div class="бровь"><span class="передел">Добыча</span> · уровни 2 и 3</div>
+  <h2 class="заголовок дисплей">Скважина и наземка — два других уровня одного двойника</h2>
+  <p class="идея">Пласт двойник считает «что в земле». Скважина — «как поднимать». Наземка —
+    «что с потоком дальше». Три уровня связаны: изменение режима на скважине меняет сценарий пласта.</p>
+
+  <div class="полотно два_уровня">
+    <div class="уровень м" data-к="1">
+      <div class="номер_б">2</div>
+      <h3>Цифровой двойник скважины</h3>
+      <p class="что">Расчёт работы каждой скважины. Выбор глубинно-насосного оборудования, подбор
+        технологического режима, предсказание отказов. Старые ПРС/КРС превращаются в сигналы
+        к плановому обслуживанию.</p>
+      <div class="пункты">
+        <div class="пункт"><b>+28 %</b>продлён межремонтный период по пилоту (550 → 700 сут)</div>
+        <div class="пункт"><b>6 → 2</b>наклонных скважин сменились на горизонтальные</div>
+        <div class="пункт"><b>ABAI</b>модули подбора ГНО и техрежима — в составе платформы</div>
+      </div>
+    </div>
+
+    <div class="уровень я" data-к="2">
+      <div class="номер_б">3</div>
+      <h3>Цифровой двойник добычи и наземной</h3>
+      <p class="что">Интеллектуальное месторождение: план против факта в реальном времени.
+        Сети сбора, насосные, замерные узлы — на одной схеме. Отклонения сразу видны оператору.</p>
+      <div class="пункты">
+        <div class="пункт"><b>План/факт</b>по каждой скважине и по активу — одним экраном</div>
+        <div class="пункт"><b>Отклонения</b>подсвечиваются автоматически, без обхода отчётов</div>
+        <div class="пункт"><b>Связь</b>с ЦД пласта: изменение потока меняет сценарий</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 5. Топ-12 месторождений =================
+     Это масштабирование: что после Восточного Молдабека. 12 месторождений,
+     90 % добычи КМГ, 2 864 тыс. т доп. добычи и 326 млрд ₸ на 2026-28. -->
+<section class="слайд" id="с5" aria-label="Топ-12 месторождений">
+  <div class="бровь"><span class="передел">Добыча</span> · масштабирование 2026–2028</div>
+  <h2 class="заголовок дисплей">12 месторождений — 90 % добычи КМГ</h2>
+  <p class="идея">После пилота на «Восточном Молдабеке» двойник разворачивается на Топ-12 активов.
+    Это уже не отдельный проект — это план на три года с посчитанным эффектом.</p>
+
+  <div class="полотно топ12">
+    <div class="топ12_суть">
+      <div class="большое" data-к="1">12<small> месторождений</small></div>
+      <div class="подпись_б" data-к="1">Более <b style="color:var(--мята)">90 %</b> добычи всех активов КМГ.
+        Разворачивание цифрового двойника на 2026–2028.</div>
+      <div class="три_цифры" data-к="2">
+        <div class="тройка">
+          <div class="ш">Доп. добыча</div>
+          <div class="n">2 864 тыс. т</div>
+          <div class="п">нефти за 2026–2028</div>
+        </div>
+        <div class="тройка">
+          <div class="ш">Экономический эффект</div>
+          <div class="n">326 млрд ₸</div>
+          <div class="п">по оценке КМГ</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="топ12_карта" data-к="3">
+      <h3>География · четыре области</h3>
+      <div class="области">
+        <div class="обл_строка">
+          <div class="имя">Атырауская область</div>
+          <div class="дзо">АО «Эмбамунайгаз»</div>
+          <div class="мр"><span>Восточный Молдабек</span><span>С. Нуржанов</span></div>
+        </div>
+        <div class="обл_строка">
+          <div class="имя">Мангистауская область</div>
+          <div class="дзо">АО «Озенмунайгаз» · АО «Мангистаумунайгаз» · АО «Каражанбасмунай»</div>
+          <div class="мр"><span>Узень</span><span>Карамандыбас</span><span>Каламкас</span><span>Жетыбай</span><span>Каражанбас</span><span>Асар</span></div>
+        </div>
+        <div class="обл_строка">
+          <div class="имя">Актюбинская область</div>
+          <div class="дзо">ТОО «Казахтуркмунай» · ТОО «Казахойл Актобе»</div>
+          <div class="мр"><span>Каратобе Южное</span><span>Алибекмола</span><span>Кожасай</span></div>
+        </div>
+        <div class="обл_строка">
+          <div class="имя">Кызылординская область</div>
+          <div class="дзо">ТОО «СП Казгермунай»</div>
+          <div class="мр"><span>Акшабулак Центральный</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6. AIAN — что это =================
+     Платформа на базе ИИ, объединяющая данные добычи, транспортировки/
+     переработки и оборота НП в единый контур топливного баланса. Справа —
+     схема источников данных. -->
+<section class="слайд" id="с6" aria-label="KMG.AIAN — что это">
+  <div class="бровь"><span class="передел маркет">Маркетинг</span> · ИИ топливного баланса страны</div>
+  <h2 class="заголовок дисплей">KMG.AIAN — единый ИИ-контур топливного баланса РК</h2>
+  <p class="идея">До AIAN данные о нефтепродуктах были разбросаны по НПЗ, КТЖ, КГД и Минэнерго —
+    расчёт потребления ГСМ в стране был сложным. AIAN собирает цепочку в один контур и даёт
+    ИИ-ассистента, который видит баланс по регионам и предупреждает о дефиците заранее.</p>
+
+  <div class="полотно аиан_что">
+    <div class="аиан_суть">
+      <h3 data-к="1">От разрозненных данных — к единому интеллекту</h3>
+      <p data-к="1">От добычи до реализации — вся цепочка оборота нефтепродуктов оцифрована и собрана
+        в один контур. Данные обновляются ежедневно; аналитический центр КМГ копит их более 10 лет.</p>
+      <div class="хайлайт" data-к="2">
+        <b>Четыре источника</b> данных: нефтеперерабатывающие заводы, АО «Қазақстан темір жолы»,
+        Министерство энергетики РК, Комитет государственных доходов МФ РК.
+      </div>
+    </div>
+
+    <div class="схема" data-к="3">
+      <h4>Источники данных · поток в AIAN</h4>
+      <svg viewBox="0 0 720 600" aria-label="Схема источников данных">
+        <defs>
+          <marker id="стрелка" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0L10 5L0 10z" fill="#F0AE4A"/>
+          </marker>
+        </defs>
+        <!-- 4 узла по углам -->
+        <g font-family="Golos Text" font-size="16" fill="#D7E2F2">
+          <g><rect x="30" y="40" width="240" height="90" rx="14" fill="rgba(2,174,240,.08)" stroke="#4FE3FF"/>
+             <text x="150" y="72" text-anchor="middle" font-weight="700" font-size="17">НПЗ</text>
+             <text x="150" y="98" text-anchor="middle" fill="#AFC0D8" font-size="14">поставка · переработка</text>
+             <text x="150" y="116" text-anchor="middle" fill="#AFC0D8" font-size="14">производство · отгрузка</text></g>
+          <g><rect x="450" y="40" width="240" height="90" rx="14" fill="rgba(62,230,184,.08)" stroke="#3EE6B8"/>
+             <text x="570" y="72" text-anchor="middle" font-weight="700" font-size="17">КТЖ</text>
+             <text x="570" y="98" text-anchor="middle" fill="#AFC0D8" font-size="14">дислокация вагонов</text>
+             <text x="570" y="116" text-anchor="middle" fill="#AFC0D8" font-size="14">импорт по РК</text></g>
+          <g><rect x="30" y="470" width="240" height="90" rx="14" fill="rgba(240,174,74,.08)" stroke="#F0AE4A"/>
+             <text x="150" y="502" text-anchor="middle" font-weight="700" font-size="17">Министерство энергетики</text>
+             <text x="150" y="528" text-anchor="middle" fill="#AFC0D8" font-size="14">запасы на нефтебазах</text>
+             <text x="150" y="546" text-anchor="middle" fill="#AFC0D8" font-size="14">по регионам РК</text></g>
+          <g><rect x="450" y="470" width="240" height="90" rx="14" fill="rgba(240,174,74,.08)" stroke="#F0AE4A"/>
+             <text x="570" y="502" text-anchor="middle" font-weight="700" font-size="17">Комитет госдоходов</text>
+             <text x="570" y="528" text-anchor="middle" fill="#AFC0D8" font-size="14">реализация НП</text>
+             <text x="570" y="546" text-anchor="middle" fill="#AFC0D8" font-size="14">по регионам РК</text></g>
+        </g>
+        <!-- центральный узел AIAN -->
+        <circle cx="360" cy="300" r="96" fill="rgba(240,174,74,.14)" stroke="#F0AE4A" stroke-width="2"/>
+        <text x="360" y="296" text-anchor="middle" font-family="Unbounded" font-weight="700" font-size="30" fill="#F0AE4A">AIAN</text>
+        <text x="360" y="324" text-anchor="middle" font-family="Golos Text" font-size="14" fill="#AFC0D8">ИИ-ассистент</text>
+        <!-- 4 стрелки -->
+        <path d="M150 130 Q210 230 280 258" stroke="#F0AE4A" stroke-width="1.5" fill="none" marker-end="url(#стрелка)" opacity=".75"/>
+        <path d="M570 130 Q510 230 440 258" stroke="#F0AE4A" stroke-width="1.5" fill="none" marker-end="url(#стрелка)" opacity=".75"/>
+        <path d="M150 470 Q210 370 280 342" stroke="#F0AE4A" stroke-width="1.5" fill="none" marker-end="url(#стрелка)" opacity=".75"/>
+        <path d="M570 470 Q510 370 440 342" stroke="#F0AE4A" stroke-width="1.5" fill="none" marker-end="url(#стрелка)" opacity=".75"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 7. Кейс дефицита =================
+     Из pptx 49-51: проблема → пути решения ИИ → дефицит предотвращён.
+     Слайд в три карточки — этапы одного процесса. -->
+<section class="слайд" id="с7" aria-label="AIAN — кейс дефицита">
+  <div class="бровь"><span class="передел маркет">Маркетинг</span> · живой кейс AIAN</div>
+  <h2 class="заголовок дисплей">Как AIAN предотвращает дефицит до того, как он случился</h2>
+  <p class="идея">Каждый из этих трёх этапов — не слайд на PowerPoint, а ежедневная рутина
+    ассистента. Данные приходят из четырёх источников, ИИ видит остатки в днях и предлагает
+    конкретные действия.</p>
+
+  <div class="полотно кейс">
+    <div class="этап проблема" data-к="1">
+      <div class="ш">01 · Проблема</div>
+      <h3>Проблемный регион</h3>
+      <p class="txt">Запас опускается ниже порога. По текущему тренду потребления — дефицит наступит
+        в ближайшие дни.</p>
+      <div class="финал" style="color:var(--красный)">Риск виден до его возникновения</div>
+    </div>
+    <div class="этап решения" data-к="2">
+      <div class="ш">02 · Пути решения</div>
+      <h3>ИИ предлагает действия</h3>
+      <ul>
+        <li>скорректировать <b>поставки</b> из НПЗ</li>
+        <li>ускорить <b>отгрузку</b> по КТЖ</li>
+        <li>перераспределить <b>объёмы между регионами</b></li>
+      </ul>
+      <div class="финал">Три действия · одно окно</div>
+    </div>
+    <div class="этап итог" data-к="3">
+      <div class="ш">03 · Итог</div>
+      <h3>Дефицит предотвращён</h3>
+      <p class="txt">Прозрачное распределение нефтепродуктов по регионам. Решение приняли до того,
+        как кто-то увидел пустую АЗС.</p>
+      <div class="финал">— до того, как случился</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 8. Три вопроса-ответа =================
+     Из pptx 53-55 — три живых диалога с AIAN, сокращённые до самой сути.
+     Цифры и даты не трогал — ровно те, что в ответах системы. -->
+<section class="слайд" id="с8" aria-label="AIAN — три вопроса">
+  <div class="бровь"><span class="передел маркет">Маркетинг</span> · живая система · 3 вопроса</div>
+  <h2 class="заголовок дисплей">Вопрос голосом — ответ со ссылкой на данные</h2>
+  <p class="идея">То, что менеджеры КМГ спрашивают у AIAN по будням. Даты и числа в ответах — из
+    живой системы на 21.10.2026 (вопросы 1 и 2) и на 01.09.2026 (вопрос 3).</p>
+
+  <div class="полотно вопросы">
+    <div class="вопрос" data-к="1">
+      <div class="бэйдж">Вопрос 1 · остатки ДТ</div>
+      <div class="q">покажи остатки на сегодня по ДТ</div>
+      <div class="a">Суммарный остаток дизельного топлива по стране — <b>338,52 тыс. т</b>; с учётом
+        грузов в пути — <b>449,04 тыс. т</b> (≈ 23 суток потребления). Критичнее всего в
+        <em>Туркестанской области</em> (10 суток), Шымкенте (13) и Алматинской (14). Эти регионы
+        требуют приоритетного мониторинга.</div>
+    </div>
+
+    <div class="вопрос" data-к="2">
+      <div class="бэйдж">Вопрос 2 · цены на АИ-92</div>
+      <div class="q">покажи динамику розничных цен на АИ-92 за последний год</div>
+      <div class="a">Средняя розничная по 20 регионам РК — <b>243,81 ₸/л</b> на 19.10.2026. По
+        сравнению с 16.10 изменения минимальны: рост только в <em>Астане</em> (+0,2 ₸/л), снижение
+        в <em>Павлодарской</em> (−0,05 ₸/л), остальные регионы без изменений.</div>
+    </div>
+
+    <div class="вопрос" data-к="3">
+      <div class="бэйдж">Вопрос 3 · остатки АИ-92</div>
+      <div class="q">какие остатки были на начало сентября в объёме</div>
+      <div class="a">На 01.09.2026 остатков АИ-92 по стране — <b>262,86 тыс. т</b> (+65,04 тыс. т
+        в пути, итого <b>327,90 тыс. т</b>). Крупнейшие объёмы: <em>Алматинская</em> (54,42),
+        <em>г. Алматы</em> (34,46), <em>г. Астана</em> (22,56). Наименьшие: Улытауская (0,91),
+        Мангистауская (3,57), ЗКО (4,19) тыс. т.</div>
+    </div>
+  </div>
+</section>
+
+<div class="низ">
+  <img id="лого" src="медиа/лого_кмг.png" alt="КазМунайГаз">
+  <div class="точки" id="точки" role="tablist" aria-label="Слайды"></div>
+  <div class="счётчик" id="счётчик"></div>
+</div>
+</div>
+</div>
+
+<script>
+/* Навигация и масштабирование — те же механизмы, что в геораг.html:
+   кадр фиксированных 1920×1080, авто-вписывание в окно; стрелки/PageUp-Down
+   сначала листают кадры внутри слайда, потом переходят к следующему слайду;
+   клик по полотну — вперёд; Shift+клик — назад; Home/End — к краю;
+   F или А — полный экран; адрес ?с=N — начать с N-го слайда, &к=M — на M-м кадре. */
+(function(){
+  "use strict";
+  var слайды=[].slice.call(document.querySelectorAll(".слайд")), точки=document.getElementById("точки"),
+      счёт=document.getElementById("счётчик"), кадр=document.getElementById("кадр"), текущий=0, состояние={};
+  function вписать(){ кадр.style.transform="scale("+Math.min(window.innerWidth/1920, window.innerHeight/1080)+")"; }
+  window.addEventListener("resize",вписать); вписать();
+  function кадрыСлайда(с){ var n=0; [].forEach.call(с.querySelectorAll("[data-к]"),function(э){ n=Math.max(n,+э.getAttribute("data-к")); }); return n; }
+  function показатьКадры(с,до){
+    [].forEach.call(с.querySelectorAll("[data-к]"),function(э){ э.classList.toggle("включён", +э.getAttribute("data-к")<=до); });
+    состояние[с.id]=до;
+  }
+  слайды.forEach(function(с,i){
+    var т=document.createElement("button"); т.type="button"; т.setAttribute("aria-label","Слайд "+(i+1));
+    т.addEventListener("click",function(){ показать(i,true); }); точки.appendChild(т);
+    показатьКадры(с, i===0 ? кадрыСлайда(с) : 0);  /* обложка — сразу целиком, у неё нет data-к */
+  });
+  var кнопки=[].slice.call(точки.children);
+  function показать(i,целиком){
+    if(i<0||i>=слайды.length||i===текущий) return;
+    слайды[текущий].classList.remove("виден"); текущий=i; var с=слайды[i]; с.classList.add("виден");
+    показатьКадры(с, целиком?кадрыСлайда(с):0);
+    кнопки.forEach(function(к,j){ к.setAttribute("aria-current", j===i?"true":"false"); });
+    счёт.textContent=("0"+(i+1)).slice(-2)+" / "+("0"+слайды.length).slice(-2);
+  }
+  кнопки[0].setAttribute("aria-current","true"); счёт.textContent="01 / "+("0"+слайды.length).slice(-2);
+  function вперёд(){ var с=слайды[текущий], всего=кадрыСлайда(с), было=состояние[с.id]||0; if(было<всего){ показатьКадры(с,было+1); return; } показать(текущий+1,false); }
+  function назад(){ var с=слайды[текущий], было=состояние[с.id]||0; if(было>0){ показатьКадры(с,было-1); return; } показать(текущий-1,true); }
+  document.addEventListener("keydown",function(с){ var к=с.key;
+    if(к==="ArrowRight"||к==="PageDown"||к===" "||к==="Enter"){ с.preventDefault(); вперёд(); }
+    else if(к==="ArrowLeft"||к==="PageUp"||к==="Backspace"){ с.preventDefault(); назад(); }
+    else if(к==="Home"){ с.preventDefault(); показать(0,true); }
+    else if(к==="End"){ с.preventDefault(); показать(слайды.length-1,true); }
+    else if(к==="f"||к==="F"||к==="а"||к==="А"){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
+  });
+  document.addEventListener("click",function(с){ if(с.target.closest(".точки")) return; if(с.shiftKey) назад(); else вперёд(); });
+  var парам=new URLSearchParams(location.search), старт=+парам.get("с"); if(старт>1) показать(старт-1,true);
+  var кадр0=+парам.get("к"); if(кадр0>0) показатьКадры(слайды[текущий],кадр0);
+})();
+</script>
+</body>
+</html>
