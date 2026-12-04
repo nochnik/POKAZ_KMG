@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>КазМунайГаз · Обмен опытом с ПО «Белоруснефть»</title>
+<style>
+/* Показ подготовлен к встрече по обмену опытом с ПО «Белоруснефть».
+   Собран на базе существующего репо: кадры ЦД — те же, что в
+   `цд_и_аиан.html` (из медиа/цд_аиан_кадры/кадр_NN.jpg), снимок цифровой
+   цепочки — свежий кадр с `цепочка.html`, вокруг — несколько содержательных
+   слайдов с цифрами и тезисами.
+
+   Структура (12 слайдов): обложка → контекст КМГ → цифровая цепочка
+   (вся программа) → переход «сегодня подробно — добыча» → 7 слайдов ЦД
+   как есть в pptx-сборке (три уровня, Восточный Молдабек, ГГДМ, итог ППД,
+   скважина, умное месторождение, Топ-12) → финал с вопросами на обмен.
+   Логика: сначала показать масштаб и общий подход, потом провалиться в
+   конкретику добычи, затем — что мы хотели бы обсудить.
+
+   Палитра, шрифты и механика — те же, что в геораг.html/цд_и_аиан.html.
+   Своих цветов нет: все показы КМГ стоят в одном визуальном языке. */
+:root{
+  --циан:#4FE3FF; --мята:#3EE6B8; --янтарь:#F0AE4A; --кмг:#02AEF0;
+  --фон0:#050810; --фон1:#0C1626; --фон2:#0E1B2E;
+  --грань:#1B2E48; --грань_мягкая:#142338;
+  --текст:#D7E2F2; --текст2:#AFC0D8; --приглуш:#7C8DA6;
+}
+@font-face{font-family:'Unbounded';font-weight:500 700;font-display:swap;
+  src:url('медиа/шрифты/унб_700_cyrillic.woff2') format('woff2');
+  unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Unbounded';font-weight:500 700;font-display:swap;
+  src:url('медиа/шрифты/унб_700_latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Golos Text';font-weight:400 600;font-display:swap;
+  src:url('медиа/шрифты/голос_400_cyrillic.woff2') format('woff2');
+  unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Golos Text';font-weight:400 600;font-display:swap;
+  src:url('медиа/шрифты/голос_400_latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+2000-206F}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#000;color:var(--текст);overflow:hidden;
+  font-family:'Golos Text',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;touch-action:manipulation}
+.дисплей{font-family:'Unbounded',system-ui,sans-serif;letter-spacing:.01em}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--кмг);outline-offset:4px;border-radius:4px}
+
+#обёртка{position:fixed;inset:0;overflow:hidden;background:var(--фон0)}
+#кадр{width:1920px;height:1080px;position:absolute;left:50%;top:50%;
+  margin-left:-960px;margin-top:-540px;transform-origin:center center;
+  background:var(--фон0)}
+#кадр::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(1200px 620px at 50% -12%, rgba(2,174,240,.14), transparent 68%),
+    radial-gradient(900px 520px at 92% 108%, rgba(62,213,152,.07), transparent 70%),
+    linear-gradient(180deg, #060B16 0%, var(--фон0) 55%, #04070E 100%)}
+
+.слайд{position:absolute;inset:0;background-size:cover;background-position:center;
+  opacity:0;visibility:hidden;z-index:1;
+  transition:opacity .55s ease, visibility 0s .55s;
+  will-change:opacity}
+.слайд.виден{opacity:1;visibility:visible;z-index:2;
+  transition:opacity .55s ease}
+@media (prefers-reduced-motion: reduce){
+  .слайд,.слайд.виден{transition:opacity .01s linear, visibility 0s .01s}
+}
+
+/* ---------- слайды-с-содержимым (HTML-кадры) ---------- */
+.хтмл{padding:80px 98px 110px;display:flex;flex-direction:column}
+.хтмл::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;z-index:0;
+  background-image:
+    linear-gradient(rgba(27,46,72,.30) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(27,46,72,.30) 1px, transparent 1px);
+  background-size:96px 96px;
+  -webkit-mask-image:radial-gradient(1400px 900px at 50% 45%, #000 30%, transparent 82%);
+          mask-image:radial-gradient(1400px 900px at 50% 45%, #000 30%, transparent 82%)}
+.хтмл > *{position:relative;z-index:1}
+.бровь{font-size:19px;letter-spacing:.22em;text-transform:uppercase;color:var(--приглуш)}
+.бровь b{color:var(--кмг);font-weight:600}
+h2.заголовок{font-size:52px;font-weight:700;line-height:1.12;margin-top:14px;max-width:1500px}
+.идея{margin-top:16px;font-size:24px;line-height:1.5;color:var(--текст2);max-width:1540px}
+
+/* ===== обложка ===== */
+.обл{justify-content:center;gap:28px;padding:0 100px}
+.обл .бровь{font-size:24px}
+.обл h1{font-family:'Unbounded',sans-serif;font-size:106px;line-height:1;letter-spacing:-.01em;font-weight:700}
+.обл .град{background:linear-gradient(100deg,#BFF2FF 2%,var(--циан) 40%,var(--мята) 94%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.обл .подзаг{margin-top:10px;font-size:28px;color:var(--текст2);line-height:1.4;max-width:1500px}
+.обл .место{margin-top:40px;display:flex;gap:28px;align-items:center;font-size:19px;letter-spacing:.14em;text-transform:uppercase;color:var(--приглуш)}
+.обл .место span{display:flex;align-items:center;gap:12px}
+.обл .место i{width:8px;height:8px;border-radius:50%;background:var(--кмг);box-shadow:0 0 12px rgba(2,174,240,.7)}
+.обл .место i.м{background:var(--мята);box-shadow:0 0 12px rgba(62,230,184,.7)}
+
+/* ===== контекст КМГ (5 цифр) ===== */
+.кмг_цифры{margin-top:46px;display:grid;grid-template-columns:repeat(5,1fr);gap:28px;flex:1;align-content:start}
+.цифра{border:1px solid var(--грань);border-radius:20px;padding:30px 28px;
+  background:linear-gradient(180deg,rgba(12,22,38,.92),rgba(5,8,16,.55));
+  display:flex;flex-direction:column}
+.цифра .ш{font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--приглуш);min-height:40px}
+.цифра .n{margin-top:14px;font-family:'Unbounded',sans-serif;font-weight:700;font-size:54px;
+  line-height:1;color:var(--циан)}
+.цифра.м .n{color:var(--мята)}
+.цифра.я .n{color:var(--янтарь)}
+.цифра .ед{margin-top:6px;font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--текст2)}
+.цифра .п{margin-top:18px;font-size:19px;line-height:1.45;color:var(--текст2)}
+
+/* ===== переход к ЦД (одна крупная карточка) ===== */
+.переход{justify-content:center;align-items:center;text-align:center;gap:34px}
+.переход .пилюля{padding:14px 32px;border-radius:999px;border:1.5px solid var(--кмг);
+  color:var(--кмг);background:rgba(2,174,240,.08);font-family:'Unbounded',sans-serif;
+  font-size:22px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  box-shadow:0 0 36px rgba(2,174,240,.18)}
+.переход h2{font-family:'Unbounded',sans-serif;font-size:76px;font-weight:700;line-height:1.08;max-width:1600px}
+.переход h2 .град{background:linear-gradient(100deg,#BFF2FF 2%,var(--циан) 40%,var(--мята) 94%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.переход .трио{margin-top:24px;display:flex;gap:40px;justify-content:center;font-size:22px;color:var(--текст2)}
+.переход .трио span{padding:14px 22px;border:1px solid var(--грань);border-radius:14px;
+  background:rgba(12,22,38,.75);min-width:280px}
+.переход .трио b{display:block;font-family:'Unbounded',sans-serif;color:var(--текст);font-size:26px;margin-bottom:6px}
+
+/* ===== для обсуждения — 3 темы ===== */
+.обсуждение{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;flex:1;margin-top:34px;align-content:start}
+.тема{border:1px solid var(--грань);border-radius:22px;padding:32px 34px;
+  background:linear-gradient(180deg,rgba(12,22,38,.92),rgba(5,8,16,.55));
+  display:flex;flex-direction:column}
+.тема.наш{border-color:rgba(79,227,255,.45);background:linear-gradient(180deg,rgba(2,174,240,.10),rgba(5,8,16,.55))}
+.тема.их{border-color:rgba(62,230,184,.45);background:linear-gradient(180deg,rgba(62,230,184,.09),rgba(5,8,16,.55))}
+.тема.оба{border-color:rgba(240,174,74,.45);background:linear-gradient(180deg,rgba(240,174,74,.09),rgba(5,8,16,.55))}
+.тема .ш{font-size:14px;letter-spacing:.18em;text-transform:uppercase;font-family:'Unbounded',sans-serif;color:var(--кмг)}
+.тема.их .ш{color:var(--мята)}
+.тема.оба .ш{color:var(--янтарь)}
+.тема h3{margin-top:10px;font-size:30px;font-weight:700;line-height:1.15}
+.тема .суть{margin-top:16px;font-size:19px;line-height:1.5;color:var(--текст2)}
+.тема ul{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.тема li{position:relative;padding-left:22px;font-size:18px;line-height:1.5;color:var(--текст);min-height:0}
+.тема li::before{content:"";position:absolute;left:0;top:10px;width:9px;height:9px;border-radius:50%;background:var(--кмг)}
+.тема.их li::before{background:var(--мята)}
+.тема.оба li::before{background:var(--янтарь)}
+.тема li b{font-weight:600}
+
+/* ---------- обёртка подвала ---------- */
+#прогресс{position:absolute;left:0;top:0;height:3px;z-index:11;
+  background:linear-gradient(90deg,var(--кмг),var(--циан));
+  box-shadow:0 0 14px rgba(79,227,255,.5);transition:width .5s ease}
+.счётчик{position:absolute;right:30px;top:18px;z-index:11;
+  font-family:'Unbounded',sans-serif;font-size:13px;letter-spacing:.2em;
+  color:var(--приглуш);font-variant-numeric:tabular-nums;
+  padding:4px 10px;border-radius:999px;background:rgba(5,8,16,.55);
+  backdrop-filter:blur(6px);pointer-events:none}
+.подсказка{position:absolute;left:50%;bottom:34px;z-index:11;transform:translateX(-50%);
+  padding:10px 20px;border-radius:999px;border:1px solid var(--грань);
+  background:rgba(10,18,32,.78);backdrop-filter:blur(8px);
+  font-size:13px;letter-spacing:.08em;color:var(--текст2);
+  opacity:0;transition:opacity .4s ease .3s;pointer-events:none}
+body.первый .подсказка{opacity:1}
+</style>
+</head>
+<body class="первый">
+
+<div id="обёртка">
+  <div id="кадр">
+    <div id="прогресс" style="width:0"></div>
+
+    <!-- ===== 1. обложка ===== -->
+    <section class="слайд виден хтмл обл">
+      <span class="бровь">Обмен опытом · КазМунайГаз ⇄ <b>ПО «Белоруснефть»</b></span>
+      <h1 class="дисплей">Цифровой двойник<br><span class="град">месторождения</span></h1>
+      <p class="подзаг">Что уже работает на первом активе, какой эффект посчитан и
+        куда масштабируется в 2026–2028. И в каком месте всё это стоит в цифровой
+        цепочке КМГ — от разведки до сбыта.</p>
+      <div class="место">
+        <span><i></i>Астана · декабрь 2026</span>
+        <span><i class="м"></i>АО НК «КазМунайГаз»</span>
+      </div>
+    </section>
+
+    <!-- ===== 2. контекст КМГ (5 цифр) ===== -->
+    <section class="слайд хтмл">
+      <span class="бровь"><b>КазМунайГаз</b> · вертикально-интегрированная НК</span>
+      <h2 class="заголовок дисплей">Масштаб компании — чтобы понимать контекст цифры</h2>
+      <p class="идея">Пять переделов, от скважины до АЗС. Цифровая программа разворачивается
+        на всей цепочке — то, что покажем сегодня, это один из 57 проектов. Но центральный:
+        он даёт точку, от которой растёт эффект на всех остальных.</p>
+
+      <div class="кмг_цифры">
+        <div class="цифра">
+          <div class="ш">Добыча нефти</div>
+          <div class="n">26,2</div>
+          <div class="ед">млн т · 2025</div>
+          <div class="п">14 добычных активов — 11 операционных и 3 мегапроекта.</div>
+        </div>
+        <div class="цифра м">
+          <div class="ш">Экспорт нефти</div>
+          <div class="n">78,5</div>
+          <div class="ед">млн т · 2025</div>
+          <div class="п">7 логистических активов, 5 197 км магистральных нефтепроводов.</div>
+        </div>
+        <div class="цифра я">
+          <div class="ш">Переработка</div>
+          <div class="n">18,2</div>
+          <div class="ед">млн т · 2025</div>
+          <div class="п">5 перерабатывающих активов, ~99 % внутреннего рынка РК.</div>
+        </div>
+        <div class="цифра">
+          <div class="ш">Внутренний рынок</div>
+          <div class="n">95 %</div>
+          <div class="ед">бензин · дизель · авиа</div>
+          <div class="п">1 400+ АЗС КМГ International в Европе — Болгария, Грузия, Молдова.</div>
+        </div>
+        <div class="цифра м">
+          <div class="ш">Остаточные запасы</div>
+          <div class="n">748</div>
+          <div class="ед">млн т ABC₁ · 01.01.2026</div>
+          <div class="п">Программа ГРР до 2030 — 23 проекта, геологический потенциал 4,7 млрд т у.т.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 3. цифровая цепочка (снимок обзора) ===== -->
+    <section class="слайд" style="background-image:url('медиа/цд_аиан_кадры/цепочка.jpg')"></section>
+
+    <!-- ===== 4. переход — сегодня подробно про добычу ===== -->
+    <section class="слайд хтмл переход">
+      <span class="пилюля">Добыча · блок 03</span>
+      <h2 class="дисплей">Сегодня — <span class="град">подробно</span><br>про цифровой двойник месторождения</h2>
+      <p class="идея" style="text-align:center;max-width:1400px">Это не одна «витрина», а связка трёх уровней: пласт, скважина, наземная
+        инфраструктура. Пилот — на м/р «Восточный Молдабек»; тираж — на Топ-12
+        месторождений, дающих более 90 % добычи КМГ.</p>
+      <div class="трио">
+        <span><b>Пласт</b>ГГДМ · оптимизация ППД</span>
+        <span><b>Скважина</b>подбор ГНО · прогноз отказов</span>
+        <span><b>Наземка</b>интеллектуальное мест.</span>
+      </div>
+    </section>
+
+    <!-- ===== 5–11. семь кадров ЦД из pptx (background-image) ===== -->
+    <!-- 5. Три уровня (кадр_02) -->
+    <section class="слайд" style="background-image:url('медиа/цд_аиан_кадры/кадр_02.jpg')"></section>
+    <!-- 6. Первый актив — Восточный Молдабек (кадр_03) -->
+    <section class="слайд" style="background-image:url('медиа/цд_аиан_кадры/кадр_03.jpg')"></section>
+    <!-- 7. ЦД пласта · ГГДМ (кадр_05) -->
+    <section class="слайд" style="background-image:url('медиа/цд_аиан_кадры/кадр_05.jpg')"></section>
+    <!-- 8. ТЭО / итог ППД (кадр_13 — последний из 7 графиков, лучший выбор для итога) -->
+    <section class="слайд" style="background-image:url('медиа/цд_аиан_кадры/кадр_13.jpg')"></section>
+    <!-- 9. ЦД скважины (кадр_14) -->
+    <section class="слайд" style="background-image:url('медиа/цд_аиан_кадры/кадр_14.jpg')"></section>
+    <!-- 10. Интеллектуальное месторождение (кадр_15) -->
+    <section class="слайд" style="background-image:url('медиа/цд_аиан_кадры/кадр_15.jpg')"></section>
+    <!-- 11. Масштабирование на Топ-12 (кадр_16) -->
+    <section class="слайд" style="background-image:url('медиа/цд_аиан_кадры/кадр_16.jpg')"></section>
+
+    <!-- ===== 12. для обсуждения с Белоруснефтью ===== -->
+    <section class="слайд хтмл">
+      <span class="бровь">Финал · <b>для обсуждения</b></span>
+      <h2 class="заголовок дисплей">Где у нас пересечение интересов</h2>
+      <p class="идея">У Белоруснефти — ИСЦМ на Honeywell и Oracle, интегрированное моделирование
+        через tNavigator/Prosper/GAP/MBal, цифровое бурение и видеоаналитика. У нас — своё ядро
+        в разработке. Три темы, где обмен опытом даст больше всего и нам, и им.</p>
+
+      <div class="обсуждение">
+        <div class="тема наш">
+          <div class="ш">Нам интересно · опыт Белоруснефти</div>
+          <h3>Интегрированное моделирование как сервис</h3>
+          <p class="суть">Актуализация ИМ, подбор ГНО, виртуальный расходомер — у вас уже
+            протестировано и в эксплуатации.</p>
+          <ul>
+            <li><b>MBal + Prosper + GAP</b> — как у вас стыковались с tNavigator</li>
+            <li><b>Обучающие выборки</b> — ИИ по динамограммам ШГН</li>
+            <li><b>125 пользователей ИСЦМ</b> — как организована работа с таким штатом</li>
+          </ul>
+        </div>
+
+        <div class="тема их">
+          <div class="ш">Готовы делиться · опыт КМГ</div>
+          <h3>Связка трёх уровней как одна модель</h3>
+          <p class="суть">На пилоте «Восточный Молдабек» двойник пласта меняет сценарий
+            скважин, скважина — наземку; всё считается в одном контуре.</p>
+          <ul>
+            <li><b>600 вариантов</b> ППД, +161 тыс. т выявленного потенциала</li>
+            <li><b>КИН 14 → 30 %</b>, межремонтный 550 → 700 сут по рекомендациям</li>
+            <li><b>Модули ABAI</b> — подбор ГНО и техрежим, ИИ-сопровождение</li>
+          </ul>
+        </div>
+
+        <div class="тема оба">
+          <div class="ш">Совместная повестка</div>
+          <h3>Видеоаналитика и цифровое ТОРО</h3>
+          <p class="суть">И у нас (TUMAR), и у вас — одна и та же задача: СИЗ, опасные зоны,
+            технологические операции. Можно сверить метрики и подходы к обучению моделей.</p>
+          <ul>
+            <li><b>TUMAR</b> — 242 бригады ПРС/КРС до конца 2026</li>
+            <li><b>КТОТ / КТOT</b> — как фиксируются и расследуются нарушения</li>
+            <li><b>ТОРО СУБР</b> — опыт SAP-интеграции с видеоаналитикой</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="подсказка">→ вперёд · ← назад · F полный экран</div>
+    <div class="счётчик" id="счётчик">01 / 12</div>
+  </div>
+</div>
+
+<script>
+/* Навигация — такая же, как в цд_и_аиан.html: стрелки / PageUp-Down /
+   Space/Enter / Home/End / F полный экран. Клик по полотну — вперёд,
+   Shift+клик — назад. ?с=N — открыть N-й слайд. */
+(function(){
+  "use strict";
+  var слайды=[].slice.call(document.querySelectorAll(".слайд")),
+      кадр=document.getElementById("кадр"),
+      счёт=document.getElementById("счётчик"),
+      прогресс=document.getElementById("прогресс"),
+      тело=document.body,
+      текущий=0, всего=слайды.length;
+
+  function вписать(){
+    кадр.style.transform = "scale(" + Math.min(window.innerWidth/1920, window.innerHeight/1080) + ")";
+  }
+  window.addEventListener("resize", вписать); вписать();
+
+  function показать(i){
+    if(i<0 || i>=всего || i===текущий) return;
+    слайды[текущий].classList.remove("виден");
+    текущий = i;
+    слайды[i].classList.add("виден");
+    счёт.textContent = ("0"+(i+1)).slice(-2) + " / " + ("0"+всего).slice(-2);
+    прогресс.style.width = ((i+1)/всего*100) + "%";
+    тело.classList.toggle("первый", i===0);
+  }
+
+  function вперёд(){ показать(текущий + 1); }
+  function назад(){ показать(текущий - 1); }
+
+  document.addEventListener("keydown", function(e){
+    var к = e.key;
+    if(к==="ArrowRight"||к==="PageDown"||к===" "||к==="Enter"){ e.preventDefault(); вперёд(); }
+    else if(к==="ArrowLeft"||к==="PageUp"||к==="Backspace"){ e.preventDefault(); назад(); }
+    else if(к==="Home"){ e.preventDefault(); показать(0); }
+    else if(к==="End"){ e.preventDefault(); показать(всего-1); }
+    else if(к==="f"||к==="F"||к==="а"||к==="А"){
+      if(document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    }
+  });
+  document.addEventListener("click", function(e){ if(e.shiftKey) назад(); else вперёд(); });
+
+  var парам = new URLSearchParams(location.search);
+  var старт = +парам.get("с");
+  if(старт>1) показать(старт-1);
+})();
+</script>
+</body>
+</html>
